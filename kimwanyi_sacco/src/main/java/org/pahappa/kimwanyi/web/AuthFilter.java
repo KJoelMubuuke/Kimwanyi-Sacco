@@ -1,6 +1,9 @@
 package org.pahappa.kimwanyi.web;
 
-import org.pahappa.kimwanyi.service.AuthResult;
+import org.pahappa.kimwanyi.dto.AuthResult;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.*;
 import javax.servlet.annotation.WebFilter;
@@ -15,6 +18,8 @@ import java.io.IOException;
  */
 @WebFilter(urlPatterns = {"/member/*", "/admin/*"})
 public class AuthFilter implements Filter {
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthFilter.class);
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -37,6 +42,7 @@ public class AuthFilter implements Filter {
         String contextPath = req.getContextPath();
 
         if (currentUser == null) {
+            logger.warn("Unauthorized access attempt to {}. Redirecting to login.", requestURI);
             // Not logged in - redirect to login
             res.sendRedirect(contextPath + "/login.xhtml");
             return;
@@ -46,13 +52,22 @@ public class AuthFilter implements Filter {
         boolean isMemberPage = requestURI.startsWith(contextPath + "/member/");
 
         if (isAdminPage && currentUser.getRole() != AuthResult.Role.ADMIN) {
+            logger.warn("Forbidden access attempt. User {} (Role: {}) tried to access admin page {}.", 
+                    currentUser.getDisplayName(), currentUser.getRole(), requestURI);
             res.sendRedirect(contextPath + "/member/dashboard.xhtml");
             return;
         }
         if (isMemberPage && currentUser.getRole() != AuthResult.Role.MEMBER) {
+            logger.warn("Forbidden access attempt. User {} (Role: {}) tried to access member page {}.", 
+                    currentUser.getDisplayName(), currentUser.getRole(), requestURI);
             res.sendRedirect(contextPath + "/admin/dashboard.xhtml");
             return;
         }
+
+        // Disable browser caching for protected pages
+        res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        res.setHeader("Pragma", "no-cache");
+        res.setDateHeader("Expires", 0);
 
         chain.doFilter(request, response);
     }
