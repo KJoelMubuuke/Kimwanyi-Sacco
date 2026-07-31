@@ -42,4 +42,19 @@ public class HibernateUtil {
             sessionFactory = null;
         }
     }
+
+    /**
+     * Executes a callback within a Hibernate transaction, handling commit and rollback automatically.
+     */
+    public static void executeInTransaction(java.util.function.Consumer<org.hibernate.Session> action) {
+        org.hibernate.Transaction tx = null;
+        try (org.hibernate.Session session = getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            action.accept(session);
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            throw e;
+        }
+    }
 }
