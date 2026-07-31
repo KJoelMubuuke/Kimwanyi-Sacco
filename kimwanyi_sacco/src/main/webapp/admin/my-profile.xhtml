@@ -1,74 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-   xmlns:h="http://java.sun.com/jsf/html"
-   xmlns:f="http://java.sun.com/jsf/core">
-<h:head>
-  <title>My Profile — Kimwanyi SACCO Admin</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <h:outputStylesheet library="css" name="sacco.css"/>
-</h:head>
-<h:body>
-<div class="layout-wrapper">
-
-  <!-- Sidebar -->
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <h1><h:graphicImage library="images" name="site-icon.png" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;"/> Kimwanyi SACCO</h1>
-      <span class="brand-sub">Admin Panel</span>
-    </div>
-        <div class="sidebar-nav">
-      <h:link outcome="/admin/dashboard.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Dashboard
-      </h:link>
-      <h:link outcome="/admin/members.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg> Members
-      </h:link>
-      <h:link outcome="/admin/transactions.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg> Transactions
-      </h:link>
-      <h:link outcome="/admin/loans.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v8m0-8V6m0 12v-2m-4.5-5a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0z"></path></svg> Loans
-      </h:link>
-      <h:link outcome="/admin/system-logs.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> System Logs
-      </h:link>
-    </div>
-    <div class="sidebar-footer">
-      <h:form>
-        <h:commandLink action="#{loginBean.logout}" styleClass="nav-btn" style="color:#f5c2c2; display:flex; align-items:center;"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Log Out</h:commandLink>
-      </h:form>
-    </div>
-  </nav>
-
-  <!-- Main -->
-  <div class="main-content">
-    <div class="topbar">
-      <div>
-        <span class="topbar-title">My Profile</span>
-      </div>
-      <div class="topbar-right">
-        <div class="profile-dropdown-wrapper">
-          <button class="profile-btn" onclick="toggleProfileMenu()" type="button">
-            <h:graphicImage library="images" name="generic-user.png" styleClass="profile-avatar" style="width:30px; height:30px; border-radius:50%; object-fit:cover;"/>
-            <span><h:outputText value="#{loginBean.currentUser.displayName}"/></span>
-            <span class="dropdown-arrow">▾</span>
-          </button>
-                    <div class="profile-dropdown" id="profileDropdown">
-            <div class="profile-dropdown-header">
-              <span class="profile-role">System Administrator</span>
-              <span class="profile-role-tag">(Admin)</span>
-            </div>
-            <h:link outcome="/admin/my-profile.xhtml" styleClass="profile-menu-item"><h:graphicImage library="images" name="generic-user.png" style="width:16px; height:16px; vertical-align:middle; margin-right:8px;"/> My Profile</h:link>
-            <h:form styleClass="profile-menu-form">
-              <h:commandLink action="#{loginBean.logout}" styleClass="profile-menu-item sign-out-btn" style="display:flex; align-items:center;"><h:graphicImage library="images" name="logout.png" style="width:16px; height:16px; margin-right:8px;"/> Sign Out</h:commandLink>
-            </h:form>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="page-body">
+<ui:composition template="/WEB-INF/templates/admin-layout.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="http://java.sun.com/jsf/facelets">
+  <ui:param name="activePage" value="profile" />
+  <ui:define name="title">My Profile — Kimwanyi SACCO Admin</ui:define>
+  <ui:define name="topbar-title">My Profile</ui:define>
+  <ui:define name="content">
       <h:messages layout="table" styleClass="sacco-messages" errorClass="sacco-msg error"
             infoClass="sacco-msg info" />
 
@@ -143,21 +81,5 @@
         </div>
       </div>
     </div>
-  </div>
-
-</div>
-<script>
-  function toggleProfileMenu() {
-    var menu = document.getElementById('profileDropdown');
-    menu.classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    var wrapper = document.querySelector('.profile-dropdown-wrapper');
-    if (wrapper &amp;&amp; !wrapper.contains(e.target)) {
-      var menu = document.getElementById('profileDropdown');
-      if (menu) menu.classList.remove('open');
-    }
-  });
-</script>
-</h:body>
-</html>
+  </ui:define>
+</ui:composition>
