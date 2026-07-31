@@ -9,18 +9,7 @@ import java.util.List;
 public class TransactionDAO {
 
     public void save(Transaction transaction) {
-        org.hibernate.Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.persist(transaction);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.persist(transaction));
     }
 
     public List<Transaction> findByAccountId(Long accountId) {
@@ -31,10 +20,10 @@ public class TransactionDAO {
         }
     }
 
-    public List<Transaction> findByMemberId(Long memberId) {
+    public List<Transaction> findByUserId(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM Transaction t WHERE t.savingsAccount.member.id = :memberId ORDER BY t.createdAt DESC", Transaction.class)
-                    .setParameter("memberId", memberId)
+            return session.createQuery("FROM Transaction t WHERE t.savingsAccount.user.id = :userId ORDER BY t.createdAt DESC", Transaction.class)
+                    .setParameter("userId", userId)
                     .list();
         }
     }
