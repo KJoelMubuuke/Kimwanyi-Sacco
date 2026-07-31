@@ -11,6 +11,12 @@
     <param-value>Development</param-value>
   </context-param>
 
+  <!-- Save JSF state on the client to avoid ViewExpiredException on server restart -->
+  <context-param>
+    <param-name>javax.faces.STATE_SAVING_METHOD</param-name>
+    <param-value>client</param-value>
+  </context-param>
+
   <filter>
     <filter-name>AuthFilter</filter-name>
     <filter-class>org.pahappa.kimwanyi.web.AuthFilter</filter-class>
@@ -45,4 +51,10 @@
     <extension>svg</extension>
     <mime-type>image/svg+xml</mime-type>
   </mime-mapping>
+
+  <!-- Handle ViewExpiredException gracefully -->
+  <error-page>
+    <exception-type>javax.faces.application.ViewExpiredException</exception-type>
+    <location>/login.xhtml</location>
+  </error-page>
 </web-app>
