@@ -1,6 +1,6 @@
 package org.pahappa.kimwanyi.bean;
 
-import org.pahappa.kimwanyi.service.MemberService;
+import org.pahappa.kimwanyi.service.UserService;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
@@ -11,7 +11,7 @@ import javax.faces.context.FacesContext;
 @RequestScoped
 public class RegisterBean {
 
-    private final MemberService memberService = new MemberService();
+    private final UserService userService = new UserService();
 
     private String nationalId;
     private String fullName;
@@ -28,7 +28,7 @@ public class RegisterBean {
             return null;
         }
         try {
-            memberService.register(nationalId, fullName, gender, phoneNumber, email, password);
+            userService.registerMember(nationalId, fullName, gender, phoneNumber, email, password);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_INFO,
                             "Account created successfully! Please log in.", null));
