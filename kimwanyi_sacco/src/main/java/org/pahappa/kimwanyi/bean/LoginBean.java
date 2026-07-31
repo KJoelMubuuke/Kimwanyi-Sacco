@@ -1,6 +1,6 @@
 package org.pahappa.kimwanyi.bean;
 
-import org.pahappa.kimwanyi.service.AuthResult;
+import org.pahappa.kimwanyi.dto.AuthResult;
 import org.pahappa.kimwanyi.service.AuthService;
 
 import javax.faces.application.FacesMessage;
