@@ -15,8 +15,8 @@ public class LoanApplication {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(name = "requested_amount", nullable = false, precision = 19, scale = 2)
     private BigDecimal requestedAmount;
@@ -34,8 +34,8 @@ public class LoanApplication {
     private LocalDateTime reviewedAt;
 
     @ManyToOne
-    @JoinColumn(name = "reviewed_by")
-    private Admin reviewedBy;
+    @JoinColumn(name = "reviewed_by_user_id")
+    private User reviewedBy;
 
     @Column(name = "rejection_reason")
     private String rejectionReason;
@@ -51,8 +51,8 @@ public class LoanApplication {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public Member getMember() { return member; }
-    public void setMember(Member member) { this.member = member; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
     public BigDecimal getRequestedAmount() { return requestedAmount; }
     public void setRequestedAmount(BigDecimal requestedAmount) { this.requestedAmount = requestedAmount; }
@@ -68,8 +68,8 @@ public class LoanApplication {
     public LocalDateTime getReviewedAt() { return reviewedAt; }
     public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
 
-    public Admin getReviewedBy() { return reviewedBy; }
-    public void setReviewedBy(Admin reviewedBy) { this.reviewedBy = reviewedBy; }
+    public User getReviewedBy() { return reviewedBy; }
+    public void setReviewedBy(User reviewedBy) { this.reviewedBy = reviewedBy; }
 
     public String getRejectionReason() { return rejectionReason; }
     public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
