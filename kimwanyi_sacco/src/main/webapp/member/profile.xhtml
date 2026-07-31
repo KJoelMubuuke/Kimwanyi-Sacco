@@ -1,40 +1,12 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-   xmlns:h="http://java.sun.com/jsf/html"
-   xmlns:f="http://java.sun.com/jsf/core">
-<h:head>
-  <title>My Profile — Kimwanyi SACCO</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <h:outputStylesheet library="css" name="sacco.css"/>
-</h:head>
-<h:body>
-<div class="layout-wrapper">
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <h1><h:graphicImage library="images" name="site-icon.png" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;"/> Kimwanyi SACCO</h1>
-      <span class="brand-sub">Member Portal</span>
-    </div>
-    <div class="sidebar-nav">
-      <h:link outcome="/member/dashboard.xhtml"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Dashboard</h:link>
-      <h:link outcome="/member/savings.xhtml"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v8m0-8V6m0 12v-2m-4.5-5a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0z"></path></svg> Savings</h:link>
-      <h:link outcome="/member/loans.xhtml"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> Loans</h:link>
-      <h:link outcome="/member/profile.xhtml" styleClass="active"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg> My Profile</h:link>
-    </div>
-    <div class="sidebar-footer">
-      <h:form>
-        <h:commandLink action="#{loginBean.logout}" styleClass="nav-btn" style="color:#f5c2c2; display:flex; align-items:center;"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Log Out</h:commandLink>
-      </h:form>
-    </div>
-  </nav>
-
-  <div class="main-content">
-    <div class="topbar">
-      <span class="topbar-title">My Profile</span>
-      <span class="topbar-user"><h:outputText value="#{loginBean.currentUser.displayName}"/></span>
-    </div>
-
-    <div class="page-body">
+<ui:composition template="/WEB-INF/templates/member-layout.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="http://java.sun.com/jsf/facelets">
+  <ui:param name="activePage" value="profile" />
+  <ui:define name="title">My Profile — Kimwanyi SACCO</ui:define>
+  <ui:define name="topbar-title">My Profile</ui:define>
+  <ui:define name="content">
       <h:messages layout="table" styleClass="sacco-messages" errorClass="sacco-msg error"
             infoClass="sacco-msg info" />
 
@@ -139,8 +111,5 @@
                    styleClass="btn btn-outline btn-full"/>
         </h:form>
       </div>
-    </div>
-  </div>
-</div>
-</h:body>
-</html>
+  </ui:define>
+</ui:composition>
