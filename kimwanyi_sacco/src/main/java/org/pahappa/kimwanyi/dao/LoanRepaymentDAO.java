@@ -12,18 +12,7 @@ import java.util.List;
 public class LoanRepaymentDAO {
 
     public void save(LoanRepayment repayment) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.persist(repayment);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.persist(repayment));
     }
 
     public LoanRepayment recordPayment(Long loanId, BigDecimal amount) {
@@ -34,11 +23,8 @@ public class LoanRepaymentDAO {
             throw new IllegalArgumentException("Repayment amount must be greater than zero");
         }
 
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-
+        LoanRepayment[] createdRepayment = new LoanRepayment[1];
+        HibernateUtil.executeInTransaction(session -> {
             Loan loan = session.get(Loan.class, loanId);
             if (loan == null) {
                 throw new IllegalArgumentException("Loan not found for id " + loanId);
@@ -62,14 +48,9 @@ public class LoanRepaymentDAO {
 
             session.persist(repayment);
             session.merge(loan);
-            tx.commit();
-            return repayment;
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+            createdRepayment[0] = repayment;
+        });
+        return createdRepayment[0];
     }
 
     public LoanRepayment findById(Long id) {
