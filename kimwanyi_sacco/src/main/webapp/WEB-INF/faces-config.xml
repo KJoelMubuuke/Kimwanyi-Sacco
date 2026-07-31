@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<faces-config xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
+                  http://xmlns.jcp.org/xml/ns/javaee/web-facesconfig_2_2.xsd"
+              version="2.2"
+              metadata-complete="false">
+
+    <!--
+      faces-config.xml for Kimwanyi SACCO — JSF 2.2 (Mojarra 2.2.20)
+      This file ensures the IDE (IntelliJ) and the Tomcat Container properly
+      detect and resolve all @ManagedBean annotations across the project.
+      The metadata-complete="false" flag instructs the server to scan for annotations.
+    -->
+
+</faces-config>
