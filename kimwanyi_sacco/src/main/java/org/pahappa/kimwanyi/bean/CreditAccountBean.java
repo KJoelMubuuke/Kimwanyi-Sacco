@@ -1,10 +1,10 @@
 package org.pahappa.kimwanyi.bean;
 
-import org.pahappa.kimwanyi.dao.MemberDAO;
+import org.pahappa.kimwanyi.dao.UserDAO;
 import org.pahappa.kimwanyi.dao.SavingsAccountDAO;
 import org.pahappa.kimwanyi.dao.TransactionDAO;
 import org.pahappa.kimwanyi.dao.TransactionTypeDAO;
-import org.pahappa.kimwanyi.model.Member;
+import org.pahappa.kimwanyi.model.User;
 import org.pahappa.kimwanyi.model.SavingsAccount;
 import org.pahappa.kimwanyi.model.Transaction;
 import org.pahappa.kimwanyi.model.TransactionType;
@@ -22,14 +22,14 @@ import java.util.List;
 @ViewScoped
 public class CreditAccountBean implements Serializable {
 
-    private final MemberDAO memberDAO = new MemberDAO();
+    private final UserDAO userDAO = new UserDAO();
     private final SavingsAccountDAO savingsAccountDAO = new SavingsAccountDAO();
     private final TransactionDAO transactionDAO = new TransactionDAO();
     private final TransactionTypeDAO transactionTypeDAO = new TransactionTypeDAO();
 
     private String searchQuery;
-    private List<Member> searchResults;
-    private Member selectedMember;
+    private List<User> searchResults;
+    private User selectedUser;
     private SavingsAccount selectedAccount;
 
     private List<TransactionType> availableTransactionTypes;
@@ -47,18 +47,18 @@ public class CreditAccountBean implements Serializable {
 
     public void searchMember() {
         if (searchQuery != null && !searchQuery.trim().isEmpty()) {
-            searchResults = memberDAO.searchByName(searchQuery.trim());
+            searchResults = userDAO.searchMembersByName(searchQuery.trim());
         } else {
             searchResults = null;
         }
     }
 
-    public void selectMember(Member member) {
-        this.selectedMember = member;
+    public void selectMember(User user) {
+        this.selectedUser = user;
         this.searchResults = null;
-        this.searchQuery = member.getFullName();
+        this.searchQuery = user.getFullName();
         // Load account separately to avoid LazyInitializationException
-        this.selectedAccount = savingsAccountDAO.findByMemberId(member.getId());
+        this.selectedAccount = savingsAccountDAO.findByUserId(user.getId());
         loadRecentTransactions();
     }
 
@@ -69,7 +69,7 @@ public class CreditAccountBean implements Serializable {
     }
 
     public void processTransaction() {
-        if (selectedMember == null) {
+        if (selectedUser == null) {
             addError("Please select a member first.");
             return;
         }
@@ -123,15 +123,15 @@ public class CreditAccountBean implements Serializable {
             tx.commit();
 
             AuditLogService.log("Admin Transaction: " + selectedTransactionTypeName,
-                    "UGX " + amount + " for " + selectedMember.getFullName(),
+                    "UGX " + amount + " for " + selectedUser.getFullName(),
                     "Admin", "A", "SUCCESSFUL");
 
             addInfo("Transaction processed successfully.");
             amount = null;
             charge = null;
             receiptNo = null;
-            selectedMember = memberDAO.findById(selectedMember.getId());
-            selectedAccount = savingsAccountDAO.findByMemberId(selectedMember.getId());
+            selectedUser = userDAO.findById(selectedUser.getId());
+            selectedAccount = savingsAccountDAO.findByUserId(selectedUser.getId());
             loadRecentTransactions();
 
         } catch (Exception e) {
@@ -155,8 +155,8 @@ public class CreditAccountBean implements Serializable {
     public String getSearchQuery() { return searchQuery; }
     public void setSearchQuery(String searchQuery) { this.searchQuery = searchQuery; }
 
-    public List<Member> getSearchResults() { return searchResults; }
-    public Member getSelectedMember() { return selectedMember; }
+    public List<User> getSearchResults() { return searchResults; }
+    public User getSelectedUser() { return selectedUser; }
     public SavingsAccount getSelectedAccount() { return selectedAccount; }
     public List<TransactionType> getAvailableTransactionTypes() { return availableTransactionTypes; }
 
