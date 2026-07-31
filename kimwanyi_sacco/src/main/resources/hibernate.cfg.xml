@@ -14,8 +14,7 @@
         <property name="hibernate.show_sql">true</property>
         <property name="hibernate.format_sql">true</property>
 
-        <mapping class="org.pahappa.kimwanyi.model.Member"/>
-        <mapping class="org.pahappa.kimwanyi.model.Admin"/>
+        <mapping class="org.pahappa.kimwanyi.model.User"/>
         <mapping class="org.pahappa.kimwanyi.model.SavingsAccount"/>
         <mapping class="org.pahappa.kimwanyi.model.Transaction"/>
         <mapping class="org.pahappa.kimwanyi.model.LoanApplication"/>
