@@ -1,100 +1,17 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-   xmlns:h="http://java.sun.com/jsf/html"
-   xmlns:f="http://java.sun.com/jsf/core">
-<h:head>
-  <title>Admin Dashboard — Kimwanyi SACCO</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <h:outputStylesheet library="css" name="sacco.css"/>
-</h:head>
-<h:body>
-<div class="layout-wrapper">
-
-  <!-- Sidebar -->
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <h1><h:graphicImage library="images" name="site-icon.png" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;"/> Kimwanyi SACCO</h1>
-      <span class="brand-sub">Admin Panel</span>
-    </div>
-    <div class="sidebar-nav">
-      <h:link outcome="/admin/dashboard.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Dashboard
-      </h:link>
-      <h:link outcome="/admin/members.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg> Members
-      </h:link>
-      <h:link outcome="/admin/transactions.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg> Transactions
-      </h:link>
-      <h:link outcome="/admin/loans.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v8m0-8V6m0 12v-2m-4.5-5a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0z"></path></svg> Loans
-      </h:link>
-      <h:link outcome="/admin/system-logs.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> System Logs
-      </h:link>
-    </div>
-    <div class="sidebar-footer">
-      <h:form>
-        <h:commandLink action="#{loginBean.logout}" styleClass="nav-btn" style="color:#f5c2c2; display:flex; align-items:center;">
-          <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Log Out
-        </h:commandLink>
-      </h:form>
-    </div>
-  </nav>
-
-  <!-- Main Content -->
-  <div class="main-content">
-
-    <!-- Topbar -->
-    <div class="topbar">
-      <div>
-        <span class="topbar-title">Admin Dashboard</span>
-      </div>
-      <div class="topbar-right">
-        <!-- Notification Bell -->
-        <h:link outcome="/admin/loans.xhtml" styleClass="notification-bell" style="position:relative; margin-right:20px; cursor:pointer; display:flex; align-items:center; text-decoration:none;">
-          <h:graphicImage library="images" name="bell.png" style="width:22px; height:22px;"/>
-          <h:panelGroup rendered="#{adminDashboardBean.summary.pendingApplicationsCount > 0}">
-            <span style="position:absolute; top:-5px; right:-8px; background:#dc3545; color:white; border-radius:50%; padding:2px 5px; font-size:10px; font-weight:bold;">
-              #{adminDashboardBean.summary.pendingApplicationsCount}
-            </span>
-          </h:panelGroup>
-        </h:link>
-        <!-- Profile Dropdown -->
-        <div class="profile-dropdown-wrapper">
-          <button class="profile-btn" onclick="toggleProfileMenu()" type="button">
-            <h:graphicImage library="images" name="generic-user.png" styleClass="profile-avatar" style="width:30px; height:30px; border-radius:50%; object-fit:cover;"/>
-            <span><h:outputText value="#{loginBean.currentUser.displayName}"/></span>
-            <span class="dropdown-arrow">▾</span>
-          </button>
-          <div class="profile-dropdown" id="profileDropdown">
-            <div class="profile-dropdown-header">
-              <span class="profile-role">System Administrator</span>
-              <span class="profile-role-tag">(Admin)</span>
-            </div>
-            <h:link outcome="/admin/my-profile.xhtml" styleClass="profile-menu-item">
-              <h:graphicImage library="images" name="generic-user.png" style="width:16px; height:16px; vertical-align:middle; margin-right:8px;"/> My Profile
-            </h:link>
-            <h:form styleClass="profile-menu-form">
-              <h:commandLink action="#{loginBean.logout}" styleClass="profile-menu-item sign-out-btn">
-                <h:graphicImage library="images" name="logout.png" style="width:16px; height:16px; margin-right:8px;"/> Sign Out
-              </h:commandLink>
-            </h:form>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Page Body -->
-    <div class="page-body">
+<ui:composition template="/WEB-INF/templates/admin-layout.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="http://java.sun.com/jsf/facelets">
+    <ui:param name="activePage" value="dashboard" />
+    <ui:define name="content">
 
       <!-- Row 1: Transactions Today | Float | Total Members -->
       <div class="stats-grid dash-top-row">
         <div class="stat-card">
           <span class="stat-label">Transactions | Today</span>
           <div class="stat-value dash-txn-value">
-            <span class="dash-txn-icon"></span>
+            <span class="dash-txn-icon"><i class="fa-solid fa-arrow-trend-up" style="font-size:1.4rem; color:var(--primary);"></i></span>
             <h:outputText value="#{adminDashboardBean.summary.todayTransactionsCount}"/>
           </div>
         </div>
@@ -111,7 +28,7 @@
         <div class="stat-card">
           <span class="stat-label">Total Members</span>
           <div class="members-card-content">
-            <span class="members-icon"></span>
+            <span class="members-icon"><i class="fa-solid fa-users" style="font-size:1.6rem; color:var(--warn);"></i></span>
             <div class="members-count-col">
               <div class="stat-value"><h:outputText value="#{adminDashboardBean.summary.totalMembers}"/></div>
               <div class="members-gender">
@@ -127,11 +44,17 @@
       <div class="stats-grid">
         <div class="stat-card success">
           <span class="stat-label">Active Members</span>
-          <div class="stat-value"><h:outputText value="#{adminDashboardBean.summary.totalActiveMembers}"/></div>
+          <div class="stat-value" style="display:flex; align-items:center; gap:10px;">
+            <i class="fa-solid fa-user-check" style="font-size:1.3rem; color:var(--success);"></i>
+            <h:outputText value="#{adminDashboardBean.summary.totalActiveMembers}"/>
+          </div>
         </div>
         <div class="stat-card danger">
           <span class="stat-label">Active Loans</span>
-          <div class="stat-value"><h:outputText value="#{adminDashboardBean.summary.activeLoansCount}"/></div>
+          <div class="stat-value" style="display:flex; align-items:center; gap:10px;">
+            <i class="fa-solid fa-hand-holding-dollar" style="font-size:1.3rem; color:var(--danger);"></i>
+            <h:outputText value="#{adminDashboardBean.summary.activeLoansCount}"/>
+          </div>
         </div>
         <div class="stat-card accent">
           <span class="stat-label">Outstanding Loan Balance</span>
@@ -143,7 +66,10 @@
         </div>
         <div class="stat-card">
           <span class="stat-label">Pending Applications</span>
-          <div class="stat-value"><h:outputText value="#{adminDashboardBean.summary.pendingApplicationsCount}"/></div>
+          <div class="stat-value" style="display:flex; align-items:center; gap:10px;">
+            <i class="fa-regular fa-file-lines" style="font-size:1.3rem; color:var(--primary);"></i>
+            <h:outputText value="#{adminDashboardBean.summary.pendingApplicationsCount}"/>
+          </div>
         </div>
       </div>
 
@@ -216,61 +142,5 @@
 
       </div>
 
-      <!-- Row 4: Members Table (full width) -->
-      <div class="mt-8">
-        <div class="card" style="padding:0; overflow:hidden;">
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa;">
-            <span style="font-weight:600; color:#333; font-size:.95rem;">Frequent Members</span>
-            <span>
-              <a href="#" style="color:#0056b3; font-size:12px; text-decoration:none; margin-right:8px; border:1px solid #cce5ff; padding:4px 10px; border-radius:4px; background:#e6f2ff;">Get Excel</a>
-              <a href="#" style="color:#0056b3; font-size:12px; text-decoration:none; border:1px solid #cce5ff; padding:4px 10px; border-radius:4px; background:#e6f2ff;">Get Doc</a>
-            </span>
-          </div>
-          <div style="overflow-x:auto;">
-            <h:dataTable value="#{adminMembersBean.allMembers}" var="member"
-                         style="width:100%; border-collapse:collapse; font-size:.88rem;" rows="5">
-              <h:column>
-                <f:facet name="header"><div style="padding:12px 16px; background:#2980b9; color:#fff; font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em;">#</div></f:facet>
-                <div style="padding:11px 16px; border-bottom:1px solid #eee;">#{member.id}</div>
-              </h:column>
-              <h:column>
-                <f:facet name="header"><div style="padding:12px 16px; background:#2980b9; color:#fff; font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em;">Name</div></f:facet>
-                <div style="padding:11px 16px; border-bottom:1px solid #eee; font-weight:500;">#{member.fullName}</div>
-              </h:column>
-              <h:column>
-                <f:facet name="header"><div style="padding:12px 16px; background:#2980b9; color:#fff; font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em;">Contact</div></f:facet>
-                <div style="padding:11px 16px; border-bottom:1px solid #eee;">#{member.phoneNumber}</div>
-              </h:column>
-              <h:column>
-                <f:facet name="header"><div style="padding:12px 16px; background:#2980b9; color:#fff; font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em;">Account No</div></f:facet>
-                <div style="padding:11px 16px; border-bottom:1px solid #eee;"><span style="background:#eef2f5; padding:3px 8px; border-radius:4px; font-family:monospace; color:#444; font-size:.82rem;">#{member.membershipNumber}</span></div>
-              </h:column>
-              <h:column>
-                <f:facet name="header"><div style="padding:12px 16px; background:#2980b9; color:#fff; font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; text-align:center;">Action</div></f:facet>
-                <div style="padding:11px 16px; border-bottom:1px solid #eee; text-align:center;">
-                  <h:link outcome="/admin/members.xhtml" style="background:#0056b3; color:white; padding:5px 14px; border-radius:4px; text-decoration:none; font-size:.8rem; font-weight:600; display:inline-block;">View</h:link>
-                </div>
-              </h:column>
-            </h:dataTable>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
-<script>
-  function toggleProfileMenu() {
-    document.getElementById('profileDropdown').classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    var wrapper = document.querySelector('.profile-dropdown-wrapper');
-    if (wrapper &amp;&amp; !wrapper.contains(e.target)) {
-      var menu = document.getElementById('profileDropdown');
-      if (menu) menu.classList.remove('open');
-    }
-  });
-</script>
-</h:body>
-</html>
+    </ui:define>
+</ui:composition>
