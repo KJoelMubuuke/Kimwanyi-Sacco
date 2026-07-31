@@ -3,7 +3,7 @@ package org.pahappa.kimwanyi.bean;
 import org.pahappa.kimwanyi.dao.SystemLogDAO;
 import org.pahappa.kimwanyi.model.SystemLog;
 import org.pahappa.kimwanyi.service.DashboardService;
-import org.pahappa.kimwanyi.service.DashboardSummary;
+import org.pahappa.kimwanyi.dto.DashboardSummary;
 
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.RequestScoped;
