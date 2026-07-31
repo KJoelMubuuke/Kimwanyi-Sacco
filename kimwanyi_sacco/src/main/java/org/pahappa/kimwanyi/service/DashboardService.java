@@ -1,6 +1,7 @@
 package org.pahappa.kimwanyi.service;
 
 import org.hibernate.Session;
+import org.pahappa.kimwanyi.dto.DashboardSummary;
 import org.pahappa.kimwanyi.util.HibernateUtil;
 
 import java.math.BigDecimal;
@@ -24,7 +25,7 @@ public class DashboardService {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
 
             Long totalActiveMembers = session.createQuery(
-                            "SELECT COUNT(m) FROM Member m WHERE m.status = 'ACTIVE'", Long.class)
+                            "SELECT COUNT(u) FROM User u WHERE u.role = 'ROLE_MEMBER' AND u.status = 'ACTIVE'", Long.class)
                     .uniqueResult();
 
             BigDecimal totalSavingsHeld = session.createQuery(
@@ -55,14 +56,14 @@ public class DashboardService {
 
             // Total members
             Long totalMembers = session.createQuery(
-                            "SELECT COUNT(m) FROM Member m", Long.class)
+                            "SELECT COUNT(u) FROM User u WHERE u.role = 'ROLE_MEMBER'", Long.class)
                     .uniqueResult();
 
             Long maleMembersCountResult = session.createQuery(
-                            "SELECT COUNT(m) FROM Member m WHERE m.gender = 'Male'", Long.class)
+                            "SELECT COUNT(u) FROM User u WHERE u.role = 'ROLE_MEMBER' AND u.gender = 'Male'", Long.class)
                     .uniqueResult();
             Long femaleMembersCountResult = session.createQuery(
-                            "SELECT COUNT(m) FROM Member m WHERE m.gender = 'Female'", Long.class)
+                            "SELECT COUNT(u) FROM User u WHERE u.role = 'ROLE_MEMBER' AND u.gender = 'Female'", Long.class)
                     .uniqueResult();
             long maleMembersCount   = maleMembersCountResult   != null ? maleMembersCountResult   : 0L;
             long femaleMembersCount = femaleMembersCountResult != null ? femaleMembersCountResult : 0L;
