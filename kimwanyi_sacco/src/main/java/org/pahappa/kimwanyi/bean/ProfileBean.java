@@ -1,8 +1,8 @@
 package org.pahappa.kimwanyi.bean;
 
 import org.mindrot.jbcrypt.BCrypt;
-import org.pahappa.kimwanyi.dao.MemberDAO;
-import org.pahappa.kimwanyi.model.Member;
+import org.pahappa.kimwanyi.dao.UserDAO;
+import org.pahappa.kimwanyi.model.User;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.bean.ManagedBean;
@@ -18,7 +18,7 @@ public class ProfileBean implements Serializable {
     @ManagedProperty(value = "#{loginBean}")
     private LoginBean loginBean;
 
-    private final MemberDAO memberDAO = new MemberDAO();
+    private final UserDAO userDAO = new UserDAO();
 
     // Profile fields — null means "not yet loaded"
     private String fullName;
@@ -34,11 +34,11 @@ public class ProfileBean implements Serializable {
     /** Lazy load from DB on first access. */
     private void ensureLoaded() {
         if (!loaded) {
-            Member member = memberDAO.findById(loginBean.getCurrentUser().getUserId());
-            if (member != null) {
-                fullName    = member.getFullName();
-                phoneNumber = member.getPhoneNumber();
-                email       = member.getEmail();
+            User user = userDAO.findById(loginBean.getCurrentUser().getUserId());
+            if (user != null) {
+                fullName    = user.getFullName();
+                phoneNumber = user.getPhoneNumber();
+                email       = user.getEmail();
             }
             loaded = true;
         }
@@ -52,11 +52,11 @@ public class ProfileBean implements Serializable {
             return null;
         }
         try {
-            Member member = memberDAO.findById(loginBean.getCurrentUser().getUserId());
-            member.setFullName(fullName.trim());
-            member.setPhoneNumber(phoneNumber);
-            member.setEmail(email);
-            memberDAO.update(member);
+            User user = userDAO.findById(loginBean.getCurrentUser().getUserId());
+            user.setFullName(fullName.trim());
+            user.setPhoneNumber(phoneNumber);
+            user.setEmail(email);
+            userDAO.update(user);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_INFO, "Profile updated successfully.", null));
         } catch (Exception e) {
@@ -79,14 +79,14 @@ public class ProfileBean implements Serializable {
             return null;
         }
         try {
-            Member member = memberDAO.findById(loginBean.getCurrentUser().getUserId());
-            if (!BCrypt.checkpw(currentPassword, member.getPasswordHash())) {
+            User user = userDAO.findById(loginBean.getCurrentUser().getUserId());
+            if (!BCrypt.checkpw(currentPassword, user.getPasswordHash())) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, "Current password is incorrect.", null));
                 return null;
             }
-            member.setPasswordHash(BCrypt.hashpw(newPassword, BCrypt.gensalt()));
-            memberDAO.update(member);
+            user.setPasswordHash(BCrypt.hashpw(newPassword, BCrypt.gensalt()));
+            userDAO.update(user);
             // Clear fields
             currentPassword = null; newPassword = null; confirmNewPassword = null;
             FacesContext.getCurrentInstance().addMessage(null,
@@ -100,16 +100,16 @@ public class ProfileBean implements Serializable {
 
     // Read-only info (from DB, not editable)
     public String getMembershipNumber() {
-        Member m = memberDAO.findById(loginBean.getCurrentUser().getUserId());
-        return m != null ? m.getMembershipNumber() : "";
+        User u = userDAO.findById(loginBean.getCurrentUser().getUserId());
+        return u != null ? u.getMembershipNumber() : "";
     }
     public String getNationalId() {
-        Member m = memberDAO.findById(loginBean.getCurrentUser().getUserId());
-        return m != null ? m.getNationalId() : "";
+        User u = userDAO.findById(loginBean.getCurrentUser().getUserId());
+        return u != null ? u.getNationalId() : "";
     }
     public String getStatus() {
-        Member m = memberDAO.findById(loginBean.getCurrentUser().getUserId());
-        return m != null ? m.getStatus() : "";
+        User u = userDAO.findById(loginBean.getCurrentUser().getUserId());
+        return u != null ? u.getStatus() : "";
     }
 
     // Getters & Setters
