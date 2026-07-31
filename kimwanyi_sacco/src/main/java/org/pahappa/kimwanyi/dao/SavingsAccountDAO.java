@@ -6,28 +6,17 @@ import org.pahappa.kimwanyi.util.HibernateUtil;
 import java.util.List;
 public class SavingsAccountDAO {
     public void save(SavingsAccount account) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.persist(account);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.persist(account));
     }
     public SavingsAccount findById(Long id) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.get(SavingsAccount.class, id);
         }
     }
-    public SavingsAccount findByMemberId(Long memberId) {
+    public SavingsAccount findByUserId(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM SavingsAccount s WHERE s.member.id = :memberId", SavingsAccount.class)
-                    .setParameter("memberId", memberId)
+            return session.createQuery("FROM SavingsAccount s WHERE s.user.id = :userId", SavingsAccount.class)
+                    .setParameter("userId", userId)
                     .uniqueResult();
         }
     }
@@ -37,17 +26,6 @@ public class SavingsAccountDAO {
         }
     }
     public void update(SavingsAccount account) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.merge(account);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.merge(account));
     }
 }
