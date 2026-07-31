@@ -2,7 +2,7 @@ package org.pahappa.kimwanyi.bean;
 
 import org.pahappa.kimwanyi.model.Transaction;
 import org.pahappa.kimwanyi.service.AccountService;
-import org.pahappa.kimwanyi.service.AuthResult;
+import org.pahappa.kimwanyi.dto.AuthResult;
 
 import javax.faces.bean.ManagedBean;
 import javax.faces.bean.ManagedProperty;
