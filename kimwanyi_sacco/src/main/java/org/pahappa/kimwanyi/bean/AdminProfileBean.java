@@ -1,8 +1,8 @@
 package org.pahappa.kimwanyi.bean;
 
 import org.mindrot.jbcrypt.BCrypt;
-import org.pahappa.kimwanyi.dao.AdminDAO;
-import org.pahappa.kimwanyi.model.Admin;
+import org.pahappa.kimwanyi.dao.UserDAO;
+import org.pahappa.kimwanyi.model.User;
 import org.pahappa.kimwanyi.service.AuditLogService;
 
 import javax.faces.application.FacesMessage;
@@ -23,7 +23,7 @@ public class AdminProfileBean implements Serializable {
     @ManagedProperty(value = "#{loginBean}")
     private LoginBean loginBean;
 
-    private final AdminDAO adminDAO = new AdminDAO();
+    private final UserDAO userDAO = new UserDAO();
 
     // Password change fields
     private String currentPassword;
@@ -39,8 +39,8 @@ public class AdminProfileBean implements Serializable {
 
     /** Fetch admin from DB for username display. */
     public String getUsername() {
-        Admin admin = adminDAO.findById(loginBean.getCurrentUser().getUserId());
-        return admin != null ? admin.getUsername() : "";
+        User user = userDAO.findById(loginBean.getCurrentUser().getUserId());
+        return user != null ? user.getUsername() : "";
     }
 
     /** Change the admin's password — requires the correct current password. */
@@ -54,19 +54,19 @@ public class AdminProfileBean implements Serializable {
             return null;
         }
         try {
-            Admin admin = adminDAO.findById(loginBean.getCurrentUser().getUserId());
-            if (admin == null) {
+            User user = userDAO.findById(loginBean.getCurrentUser().getUserId());
+            if (user == null) {
                 addError("Admin account not found.");
                 return null;
             }
-            if (!BCrypt.checkpw(currentPassword, admin.getPasswordHash())) {
+            if (!BCrypt.checkpw(currentPassword, user.getPasswordHash())) {
                 addError("Current password is incorrect.");
                 return null;
             }
-            admin.setPasswordHash(BCrypt.hashpw(newPassword, BCrypt.gensalt()));
-            adminDAO.update(admin);
-            AuditLogService.log("Admin Password Changed", admin.getFullName(),
-                    admin.getFullName(), "A", "SUCCESSFUL");
+            user.setPasswordHash(BCrypt.hashpw(newPassword, BCrypt.gensalt()));
+            userDAO.update(user);
+            AuditLogService.log("Admin Password Changed", "Password changed for " + user.getFullName(),
+                    user.getFullName(), "A", "SUCCESSFUL");
             currentPassword = null;
             newPassword = null;
             confirmNewPassword = null;
