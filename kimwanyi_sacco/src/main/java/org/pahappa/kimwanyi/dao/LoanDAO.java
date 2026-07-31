@@ -10,18 +10,7 @@ import java.util.List;
 public class LoanDAO {
 
     public void save(Loan loan) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.persist(loan);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.persist(loan));
     }
 
     public Loan findById(Long id) {
@@ -30,18 +19,18 @@ public class LoanDAO {
         }
     }
 
-    public Loan findActiveLoanByMemberId(Long memberId) {
+    public Loan findActiveLoanByUserId(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM Loan l WHERE l.member.id = :memberId AND l.status = 'ACTIVE'", Loan.class)
-                    .setParameter("memberId", memberId)
+            return session.createQuery("FROM Loan l WHERE l.user.id = :userId AND l.status = 'ACTIVE'", Loan.class)
+                    .setParameter("userId", userId)
                     .uniqueResult();
         }
     }
 
-    public List<Loan> findByMemberId(Long memberId) {
+    public List<Loan> findByUserId(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM Loan l WHERE l.member.id = :memberId ORDER BY l.approvedAt DESC", Loan.class)
-                    .setParameter("memberId", memberId)
+            return session.createQuery("FROM Loan l WHERE l.user.id = :userId ORDER BY l.approvedAt DESC", Loan.class)
+                    .setParameter("userId", userId)
                     .list();
         }
     }
@@ -53,17 +42,6 @@ public class LoanDAO {
     }
 
     public void update(Loan loan) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.merge(loan);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.merge(loan));
     }
 }
