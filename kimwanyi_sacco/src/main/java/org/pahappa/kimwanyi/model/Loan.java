@@ -21,8 +21,8 @@ public class Loan {
     private LoanApplication loanApplication;
 
     @ManyToOne
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
     @Column(name = "principal", nullable = false, precision = 19, scale = 2)
     private BigDecimal principal;
@@ -40,8 +40,8 @@ public class Loan {
     private String status = "ACTIVE";
 
     @ManyToOne
-    @JoinColumn(name = "approved_by", nullable = false)
-    private Admin approvedBy;
+    @JoinColumn(name = "approved_by_user_id", nullable = false)
+    private User approvedBy;
 
     @Column(name = "approved_at", nullable = false)
     private LocalDateTime approvedAt;
@@ -56,8 +56,8 @@ public class Loan {
     public LoanApplication getLoanApplication() { return loanApplication; }
     public void setLoanApplication(LoanApplication loanApplication) { this.loanApplication = loanApplication; }
 
-    public Member getMember() { return member; }
-    public void setMember(Member member) { this.member = member; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 
     public BigDecimal getPrincipal() { return principal; }
     public void setPrincipal(BigDecimal principal) { this.principal = principal; }
@@ -74,8 +74,8 @@ public class Loan {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public Admin getApprovedBy() { return approvedBy; }
-    public void setApprovedBy(Admin approvedBy) { this.approvedBy = approvedBy; }
+    public User getApprovedBy() { return approvedBy; }
+    public void setApprovedBy(User approvedBy) { this.approvedBy = approvedBy; }
 
     public LocalDateTime getApprovedAt() { return approvedAt; }
     public void setApprovedAt(LocalDateTime approvedAt) { this.approvedAt = approvedAt; }
