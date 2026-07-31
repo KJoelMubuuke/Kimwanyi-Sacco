@@ -1,86 +1,69 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-   xmlns:h="http://java.sun.com/jsf/html"
-   xmlns:f="http://java.sun.com/jsf/core">
-<h:head>
-  <title>Members — Kimwanyi SACCO Admin</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <h:outputStylesheet library="css" name="sacco.css"/>
-</h:head>
-<h:body>
-<div class="layout-wrapper">
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <h1><h:graphicImage library="images" name="site-icon.png" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;"/> Kimwanyi SACCO</h1>
-      <span class="brand-sub">Admin Panel</span>
-    </div>
-            <div class="sidebar-nav">
-      <h:link outcome="/admin/dashboard.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Dashboard
-      </h:link>
-      <h:link outcome="/admin/members.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg> Members
-      </h:link>
-      <h:link outcome="/admin/transactions.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg> Transactions
-      </h:link>
-      <h:link outcome="/admin/loans.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v8m0-8V6m0 12v-2m-4.5-5a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0z"></path></svg> Loans
-      </h:link>
-      <h:link outcome="/admin/system-logs.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> System Logs
-      </h:link>
-    </div>
-    <div class="sidebar-footer">
-      <h:form>
-        <h:commandLink action="#{loginBean.logout}" styleClass="nav-btn" style="color:#f5c2c2; display:flex; align-items:center;"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Log Out</h:commandLink>
-      </h:form>
-    </div>
-  </nav>
+<ui:composition template="/WEB-INF/templates/admin-layout.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:ui="http://java.sun.com/jsf/facelets">
+  <ui:param name="activePage" value="members" />
+  <ui:define name="title">Members — Kimwanyi SACCO Admin</ui:define>
+  <ui:define name="topbar-title">Member Management</ui:define>
+  <ui:define name="head">
+    <style>
+      /* ---- Inline edit panel ---- */
+      .edit-panel {
+        display: none;
+        background: #f0f6ff;
+        border: 1.5px solid #b8d4f8;
+        border-radius: 10px;
+        padding: 22px 24px 16px;
+        margin-bottom: 24px;
+        position: relative;
+      }
+      .edit-panel.open { display: block; }
+      .edit-panel-title {
+        font-size: .95rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 16px;
+        border-bottom: 1px solid #c8ddf5;
+        padding-bottom: 8px;
+      }
+      .edit-panel-close {
+        position: absolute;
+        top: 12px; right: 14px;
+        background: none;
+        border: none;
+        font-size: 1.3rem;
+        cursor: pointer;
+        color: var(--text-muted);
+        line-height: 1;
+      }
+      /* Password change row */
+      .pwd-inline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 4px;
+      }
+      .pwd-inline input { flex: 1; }
+      /* Compact action buttons */
+      .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    </style>
+  </ui:define>
+  <ui:define name="content">
+      <h:messages layout="table" styleClass="sacco-messages" errorClass="sacco-msg error" infoClass="sacco-msg info"/>
 
-  <div class="main-content">
-    <div class="topbar">
-      <div>
-        <span class="topbar-title">Member Management</span>
-      </div>
-      <div class="topbar-right">
-        <div class="profile-dropdown-wrapper">
-          <button class="profile-btn" onclick="toggleProfileMenu()" type="button">
-            <h:graphicImage library="images" name="generic-user.png" styleClass="profile-avatar" style="width:30px; height:30px; border-radius:50%; object-fit:cover;"/>
-            <span><h:outputText value="#{loginBean.currentUser.displayName}"/></span>
-            <span class="dropdown-arrow">▾</span>
-          </button>
-                    <div class="profile-dropdown" id="profileDropdown">
-            <div class="profile-dropdown-header">
-              <span class="profile-role">System Administrator</span>
-              <span class="profile-role-tag">(Admin)</span>
-            </div>
-            <h:link outcome="/admin/my-profile.xhtml" styleClass="profile-menu-item"><h:graphicImage library="images" name="generic-user.png" style="width:16px; height:16px; vertical-align:middle; margin-right:8px;"/> My Profile</h:link>
-            <h:form styleClass="profile-menu-form">
-              <h:commandLink action="#{loginBean.logout}" styleClass="profile-menu-item sign-out-btn" style="display:flex; align-items:center;"><h:graphicImage library="images" name="logout.png" style="width:16px; height:16px; margin-right:8px;"/> Sign Out</h:commandLink>
-            </h:form>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="page-body">
-      <h:messages layout="table" styleClass="sacco-messages" errorClass="sacco-msg error"
-            infoClass="sacco-msg info" />
-
-      <!-- Register Member Form -->
+      <!-- ====== Register New Member ====== -->
       <div class="card mb-4">
-        <div class="card-header"> Register New Member</div>
-        <h:form id="regForm">
+        <div class="card-header">Register New Member</div>
+        <h:form id="regForm" prependId="false" pt:autocomplete="off">
           <div class="grid-2">
 
             <div class="form-group">
               <h:outputLabel for="natId" value="National ID *"/>
               <h:inputText id="natId" value="#{adminMembersBean.nationalId}"
-                     required="true"
-                     requiredMessage="National ID is required."
-                     validatorMessage="National ID must be exactly 14 alphanumeric characters (e.g. CM9000123456HKWF)."
+                     required="true" requiredMessage="National ID is required."
+                     validatorMessage="National ID must be exactly 14 alphanumeric characters."
                      placeholder="e.g. CM9000123456HKWF" maxlength="14">
                 <f:validateRegex pattern="[A-Za-z0-9]{14}"/>
               </h:inputText>
@@ -91,8 +74,7 @@
             <div class="form-group">
               <h:outputLabel for="mFullName" value="Full Name *"/>
               <h:inputText id="mFullName" value="#{adminMembersBean.fullName}"
-                     required="true"
-                     requiredMessage="Full name is required."
+                     required="true" requiredMessage="Full name is required."
                      validatorMessage="Full name must be 2–120 characters, letters and spaces only."
                      placeholder="e.g. John Doe" maxlength="120">
                 <f:validateLength minimum="2" maximum="120"/>
@@ -126,10 +108,10 @@
             <div class="form-group">
               <h:outputLabel for="mEmail" value="Email Address *"/>
               <h:inputText id="mEmail" value="#{adminMembersBean.email}"
-                     required="true"
-                     requiredMessage="Email address is required."
-                     validatorMessage="Enter a valid email address (e.g. name@example.com)."
-                     placeholder="member@email.com" maxlength="120">
+                     required="true" requiredMessage="Email address is required."
+                     validatorMessage="Enter a valid email address."
+                     placeholder="member@email.com" maxlength="120"
+                     pt:autocomplete="off">
                 <f:validateRegex pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"/>
               </h:inputText>
               <h:message for="mEmail" styleClass="field-error"/>
@@ -138,10 +120,10 @@
             <div class="form-group">
               <h:outputLabel for="mPwd" value="Initial Password *"/>
               <h:inputSecret id="mPwd" value="#{adminMembersBean.password}"
-                      required="true"
-                      requiredMessage="An initial password is required."
+                      required="true" requiredMessage="An initial password is required."
                       validatorMessage="Password must be at least 8 characters and contain letters and numbers."
-                      placeholder="Min. 8 characters, letters + numbers" maxlength="72">
+                      placeholder="Min. 8 characters, letters + numbers" maxlength="72"
+                      pt:autocomplete="new-password">
                 <f:validateRegex pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}"/>
               </h:inputSecret>
               <h:message for="mPwd" styleClass="field-error"/>
@@ -154,53 +136,168 @@
         </h:form>
       </div>
 
-      <!-- All Members Table -->
+      <!-- ====== Edit Member Panel (shown when editUserId is set) ====== -->
+      <div class="edit-panel #{not empty adminMembersBean.editUserId ? 'open' : ''}">
+        <div class="edit-panel-title">&#9998; Edit Member Details</div>
+        <h:form id="editForm">
+          <h:inputHidden value="#{adminMembersBean.editUserId}"/>
+          <div class="grid-2">
+
+            <div class="form-group">
+              <h:outputLabel for="eFullName" value="Full Name *"/>
+              <h:inputText id="eFullName" value="#{adminMembersBean.editFullName}"
+                     required="true" requiredMessage="Full name is required."
+                     placeholder="Full name" maxlength="120"/>
+              <h:message for="eFullName" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+              <h:outputLabel for="eGender" value="Gender"/>
+              <h:selectOneMenu id="eGender" value="#{adminMembersBean.editGender}" styleClass="form-control">
+                <f:selectItem itemLabel="Select Gender" itemValue="" noSelectionOption="true"/>
+                <f:selectItem itemLabel="Male" itemValue="Male"/>
+                <f:selectItem itemLabel="Female" itemValue="Female"/>
+              </h:selectOneMenu>
+            </div>
+
+            <div class="form-group">
+              <h:outputLabel for="ePhone" value="Phone Number"/>
+              <h:inputText id="ePhone" value="#{adminMembersBean.editPhoneNumber}"
+                     placeholder="+256771234567" maxlength="20"/>
+              <h:message for="ePhone" styleClass="field-error"/>
+            </div>
+
+            <div class="form-group">
+              <h:outputLabel for="eEmail" value="Email Address"/>
+              <h:inputText id="eEmail" value="#{adminMembersBean.editEmail}"
+                     placeholder="member@email.com" maxlength="120"/>
+              <h:message for="eEmail" styleClass="field-error"/>
+            </div>
+
+          </div>
+          <div style="display:flex; gap:10px; margin-top:4px;">
+            <h:commandButton value="Save Changes" action="#{adminMembersBean.updateMember}"
+                     styleClass="btn btn-primary btn-sm"/>
+            <h:commandButton value="Cancel" action="#{adminMembersBean.cancelEdit}"
+                     styleClass="btn btn-outline btn-sm" immediate="true"/>
+          </div>
+        </h:form>
+      </div>
+
+      <!-- ====== Password Change Panel ====== -->
+      <div class="edit-panel #{not empty adminMembersBean.selectedUserId ? 'open' : ''}" id="pwdPanel"
+           style="background:#fff8f0; border-color:#f5cba7;">
+        <div class="edit-panel-title">&#128274; Change Member Password</div>
+        <h:form id="pwdForm">
+          <h:inputHidden value="#{adminMembersBean.selectedUserId}"/>
+          <div style="max-width:400px;">
+            <div class="form-group">
+              <h:outputLabel for="newPwd" value="New Password *"/>
+              <h:inputSecret id="newPwd" value="#{adminMembersBean.newPassword}"
+                      required="true" requiredMessage="New password is required."
+                      placeholder="Min. 8 chars, letters + numbers" maxlength="72"
+                      pt:autocomplete="new-password"/>
+              <h:message for="newPwd" styleClass="field-error"/>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:4px;">
+            <h:commandButton value="Update Password" action="#{adminMembersBean.changeUserPassword}"
+                     styleClass="btn btn-primary btn-sm"/>
+            <h:commandButton value="Cancel" action="#{adminMembersBean.preparePasswordChange(null)}"
+                     styleClass="btn btn-outline btn-sm" immediate="true"/>
+          </div>
+        </h:form>
+      </div>
+
+      <!-- ====== Members Table ====== -->
       <div class="card">
         <div class="card-header">All Members</div>
         <div class="table-wrap">
           <h:dataTable value="#{adminMembersBean.allMembers}" var="m" styleClass="sacco-table">
-            <h:column><f:facet name="header">ID</f:facet><h:outputText value="#{m.id}"/></h:column>
-            <h:column><f:facet name="header">Membership No.</f:facet><h:outputText value="#{m.membershipNumber}"/></h:column>
-            <h:column><f:facet name="header">Full Name</f:facet><h:outputText value="#{m.fullName}"/></h:column>
-            <h:column><f:facet name="header">National ID</f:facet><h:outputText value="#{m.nationalId}"/></h:column>
-            <h:column><f:facet name="header">Phone</f:facet><h:outputText value="#{m.phoneNumber}"/></h:column>
-            <h:column><f:facet name="header">Email</f:facet><h:outputText value="#{m.email}"/></h:column>
+
+            <h:column>
+              <f:facet name="header">Membership No.</f:facet>
+              <h:outputText value="#{m.membershipNumber}"/>
+            </h:column>
+
+            <h:column>
+              <f:facet name="header">Full Name</f:facet>
+              <h:outputText value="#{m.fullName}"/>
+            </h:column>
+
+            <h:column>
+              <f:facet name="header">National ID</f:facet>
+              <h:outputText value="#{m.nationalId}"/>
+            </h:column>
+
+            <h:column>
+              <f:facet name="header">Phone</f:facet>
+              <h:outputText value="#{m.phoneNumber}"/>
+            </h:column>
+
+            <h:column>
+              <f:facet name="header">Email</f:facet>
+              <h:outputText value="#{m.email}"/>
+            </h:column>
+
+            <h:column>
+              <f:facet name="header">Gender</f:facet>
+              <h:outputText value="#{m.gender}"/>
+            </h:column>
+
             <h:column>
               <f:facet name="header">Status</f:facet>
-              <h:outputText value="ACTIVE"   styleClass="badge badge-success" rendered="#{m.status == 'ACTIVE'}"/>
-              <h:outputText value="DEACTIVATED" styleClass="badge badge-danger" rendered="#{m.status != 'ACTIVE'}"/>
+              <h:outputText value="ACTIVE"      styleClass="badge badge-success" rendered="#{m.status == 'ACTIVE'}"/>
+              <h:outputText value="DEACTIVATED" styleClass="badge badge-danger"  rendered="#{m.status != 'ACTIVE'}"/>
             </h:column>
+
             <h:column>
-              <f:facet name="header">Action</f:facet>
+              <f:facet name="header">Actions</f:facet>
               <h:form>
-                <h:commandButton value="Deactivate" action="#{adminMembersBean.deactivate(m.id)}"
-                         styleClass="btn btn-danger btn-sm"
-                         rendered="#{m.status == 'ACTIVE'}"
-                         onclick="return confirm('Deactivate this member?');"/>
-                <h:commandButton value="Activate" action="#{adminMembersBean.activate(m.id)}"
-                         styleClass="btn btn-success btn-sm"
-                         rendered="#{m.status != 'ACTIVE'}"
-                         onclick="return confirm('Activate this member?');"/>
+                <div class="action-group">
+                  <!-- Edit Details -->
+                  <h:commandButton value="Edit"
+                           action="#{adminMembersBean.prepareEdit(m.id)}"
+                           styleClass="btn btn-outline btn-sm"
+                           title="Edit member details"/>
+
+                  <!-- Change Password -->
+                  <h:commandButton value="Pwd"
+                           action="#{adminMembersBean.preparePasswordChange(m.id)}"
+                           styleClass="btn btn-outline btn-sm"
+                           title="Change password"/>
+
+                  <!-- Activate / Deactivate -->
+                  <h:commandButton value="Deactivate"
+                           action="#{adminMembersBean.deactivate(m.id)}"
+                           styleClass="btn btn-danger btn-sm"
+                           rendered="#{m.status == 'ACTIVE'}"
+                           onclick="return confirm('Deactivate this member?');"/>
+                  <h:commandButton value="Activate"
+                           action="#{adminMembersBean.activate(m.id)}"
+                           styleClass="btn btn-accent btn-sm"
+                           rendered="#{m.status != 'ACTIVE'}"
+                           onclick="return confirm('Activate this member?');"/>
+                </div>
               </h:form>
             </h:column>
+
           </h:dataTable>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-<script>
-  function toggleProfileMenu() {
-    var menu = document.getElementById('profileDropdown');
-    menu.classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    var wrapper = document.querySelector('.profile-dropdown-wrapper');
-    if (wrapper &amp;&amp; !wrapper.contains(e.target)) {
-      var menu = document.getElementById('profileDropdown');
-      if (menu) menu.classList.remove('open');
-    }
-  });
-</script>
-</h:body>
-</html>
+  </ui:define>
+  <ui:define name="scripts">
+    <script>
+      function toggleProfileMenu() {
+        var menu = document.getElementById('profileDropdown');
+        if (menu) menu.classList.toggle('open');
+      }
+      function showEditPanel(memberId) {
+        document.getElementById('edit-panel-' + memberId).classList.add('open');
+      }
+      function hideEditPanel(memberId) {
+        document.getElementById('edit-panel-' + memberId).classList.remove('open');
+      }
+    </script>
+  </ui:define>
+</ui:composition>
