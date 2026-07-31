@@ -37,7 +37,7 @@ public class AccountService {
      * @throws IllegalArgumentException if amount is not positive
      * @throws IllegalStateException if no savings account exists for the member
      */
-    public Transaction deposit(Long memberId, BigDecimal amount, String description) {
+    public Transaction deposit(Long userId, BigDecimal amount, String description) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Deposit amount must be greater than zero");
         }
@@ -48,12 +48,12 @@ public class AccountService {
             tx = session.beginTransaction();
 
             SavingsAccount account = session.createQuery(
-                            "FROM SavingsAccount s WHERE s.member.id = :memberId", SavingsAccount.class)
-                    .setParameter("memberId", memberId)
+                            "FROM SavingsAccount s WHERE s.user.id = :userId", SavingsAccount.class)
+                    .setParameter("userId", userId)
                     .uniqueResult();
 
             if (account == null) {
-                throw new IllegalStateException("No savings account found for member " + memberId);
+                throw new IllegalStateException("No savings account found for member " + userId);
             }
 
             BigDecimal newBalance = account.getBalance().add(amount);
@@ -71,7 +71,7 @@ public class AccountService {
             tx.commit();
             AuditLogService.log("Deposit",
                     "UGX " + amount + " to account " + account.getId(),
-                    account.getMember() != null ? account.getMember().getFullName() : "Member",
+                    account.getUser() != null ? account.getUser().getFullName() : "Member",
                     "M", "SUCCESSFUL");
             return transaction;
 
@@ -88,7 +88,7 @@ public class AccountService {
      *         withdrawal would take the balance below the 20,000 minimum
      * @throws IllegalStateException if no savings account exists for the member
      */
-    public Transaction withdraw(Long memberId, BigDecimal amount, String description) {
+    public Transaction withdraw(Long userId, BigDecimal amount, String description) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Withdrawal amount must be greater than zero");
         }
@@ -99,12 +99,12 @@ public class AccountService {
             tx = session.beginTransaction();
 
             SavingsAccount account = session.createQuery(
-                            "FROM SavingsAccount s WHERE s.member.id = :memberId", SavingsAccount.class)
-                    .setParameter("memberId", memberId)
+                            "FROM SavingsAccount s WHERE s.user.id = :userId", SavingsAccount.class)
+                    .setParameter("userId", userId)
                     .uniqueResult();
 
             if (account == null) {
-                throw new IllegalStateException("No savings account found for member " + memberId);
+                throw new IllegalStateException("No savings account found for member " + userId);
             }
 
             BigDecimal newBalance = account.getBalance().subtract(amount);
@@ -127,7 +127,7 @@ public class AccountService {
             tx.commit();
             AuditLogService.log("Withdrawal",
                     "UGX " + amount + " from account " + account.getId(),
-                    account.getMember() != null ? account.getMember().getFullName() : "Member",
+                    account.getUser() != null ? account.getUser().getFullName() : "Member",
                     "M", "SUCCESSFUL");
             return transaction;
 
@@ -139,14 +139,14 @@ public class AccountService {
         }
     }
 
-    public BigDecimal getBalance(Long memberId) {
+    public BigDecimal getBalance(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             SavingsAccount account = session.createQuery(
-                            "FROM SavingsAccount s WHERE s.member.id = :memberId", SavingsAccount.class)
-                    .setParameter("memberId", memberId)
+                            "FROM SavingsAccount s WHERE s.user.id = :userId", SavingsAccount.class)
+                    .setParameter("userId", userId)
                     .uniqueResult();
             if (account == null) {
-                throw new IllegalStateException("No savings account found for member " + memberId);
+                throw new IllegalStateException("No savings account found for member " + userId);
             }
             return account.getBalance();
         }
@@ -161,18 +161,18 @@ public class AccountService {
      * @throws IllegalStateException if no account exists, or interest was
      *         already posted to it this month
      */
-    public Transaction applyMonthlyInterest(Long memberId) {
+    public Transaction applyMonthlyInterest(Long userId) {
         org.hibernate.Transaction tx = null;
         Session session = HibernateUtil.getSessionFactory().openSession();
         try {
             tx = session.beginTransaction();
 
             SavingsAccount account = session.createQuery(
-                            "FROM SavingsAccount s WHERE s.member.id = :memberId", SavingsAccount.class)
-                    .setParameter("memberId", memberId)
+                            "FROM SavingsAccount s WHERE s.user.id = :userId", SavingsAccount.class)
+                    .setParameter("userId", userId)
                     .uniqueResult();
             if (account == null) {
-                throw new IllegalStateException("No savings account found for member " + memberId);
+                throw new IllegalStateException("No savings account found for member " + userId);
             }
 
             YearMonth thisMonth = YearMonth.now();
@@ -223,7 +223,7 @@ public class AccountService {
      * Account statement: full transaction history for a member, newest first.
      * Reuses TransactionDAO's existing query rather than duplicating it.
      */
-    public List<Transaction> getStatement(Long memberId) {
-        return new org.pahappa.kimwanyi.dao.TransactionDAO().findByMemberId(memberId);
+    public List<Transaction> getStatement(Long userId) {
+        return new org.pahappa.kimwanyi.dao.TransactionDAO().findByUserId(userId);
     }
 }
