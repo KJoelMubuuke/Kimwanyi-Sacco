@@ -11,8 +11,8 @@ public class SavingsAccount {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @OneToOne
-    @JoinColumn(name = "member_id", nullable = false, unique = true)
-    private Member member;
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
     @Column(name = "balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal balance = BigDecimal.ZERO;
     @Version
@@ -36,8 +36,8 @@ public class SavingsAccount {
     }
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    public Member getMember() { return member; }
-    public void setMember(Member member) { this.member = member; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
     public BigDecimal getBalance() { return balance; }
     public void setBalance(BigDecimal balance) { this.balance = balance; }
     public Long getVersion() { return version; }
