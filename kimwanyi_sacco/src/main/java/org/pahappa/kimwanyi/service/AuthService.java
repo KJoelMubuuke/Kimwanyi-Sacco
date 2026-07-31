@@ -1,89 +1,69 @@
 package org.pahappa.kimwanyi.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.mindrot.jbcrypt.BCrypt;
-import org.pahappa.kimwanyi.dao.AdminDAO;
-import org.pahappa.kimwanyi.dao.MemberDAO;
+import org.pahappa.kimwanyi.dao.UserDAO;
 import org.pahappa.kimwanyi.dao.SystemLogDAO;
-import org.pahappa.kimwanyi.model.Admin;
-import org.pahappa.kimwanyi.model.Member;
+import org.pahappa.kimwanyi.dto.AuthResult;
+import org.pahappa.kimwanyi.model.User;
 import org.pahappa.kimwanyi.model.SystemLog;
 
-/**
- * Login for both roles through one entry point.
- *
- * Lookup order:
- *   1. Admins    → by username
- *   2. Members   → by membership number (primary identifier per spec)
- *   3. Members   → by email (fallback, for convenience)
- *
- * A member can sign in with either their membership number
- * or their email address — whichever they remember.
- *
- * Every login attempt (success or failure) is written to the system_logs
- * table so the dashboard can show "Recent System Logs".
- */
 public class AuthService {
 
-    private final AdminDAO adminDAO = new AdminDAO();
-    private final MemberDAO memberDAO = new MemberDAO();
+    private static final Logger logger = LoggerFactory.getLogger(AuthService.class);
+
+    private final UserDAO userDAO = new UserDAO();
     private final SystemLogDAO systemLogDAO = new SystemLogDAO();
 
-    /**
-     * @throws IllegalArgumentException if the credentials don't match any
-     *         account, or the matching member account is DEACTIVATED
-     */
     public AuthResult login(String identifier, String plainPassword) {
         return login(identifier, plainPassword, null);
     }
 
-    /**
-     * Login overload that also captures the caller's IP address for the
-     * system log.  Preferred call site.
-     *
-     * @param ipAddress HTTP client IP, or null if unavailable
-     * @throws IllegalArgumentException if the credentials don't match any
-     *         account, or the matching member account is DEACTIVATED
-     */
     public AuthResult login(String identifier, String plainPassword, String ipAddress) {
         if (identifier == null || identifier.isBlank() || plainPassword == null || plainPassword.isBlank()) {
             throw new IllegalArgumentException("Identifier and password are required");
         }
 
         // 1. Try admin by username
-        Admin admin = adminDAO.findByUsername(identifier);
-        if (admin != null && BCrypt.checkpw(plainPassword, admin.getPasswordHash())) {
-            writeLog("Logged In", admin.getFullName(), "A", "SUCCESSFUL", ipAddress);
-            return new AuthResult(AuthResult.Role.ADMIN, admin.getId(), admin.getFullName());
+        User user = userDAO.findByUsername(identifier);
+        
+        // 2. Try member by National ID
+        if (user == null) {
+            user = userDAO.findByNationalId(identifier);
+        }
+        
+        // 3. Try member by membership number (if provided)
+        if (user == null) {
+            user = userDAO.findByMembershipNumber(identifier);
         }
 
-        // 2. Try member by National ID (NIN - primary identifier per spec)
-        Member member = memberDAO.findByNationalId(identifier);
-
-        // 3. Fallback: try member by email
-        if (member == null) {
-            member = memberDAO.findByEmail(identifier);
+        // 4. Try member by email
+        if (user == null) {
+            user = userDAO.findByEmail(identifier);
         }
 
-        if (member != null && BCrypt.checkpw(plainPassword, member.getPasswordHash())) {
-            if (!"ACTIVE".equals(member.getStatus())) {
-                writeLog("Logged In", member.getFullName(), "M", "FAILED", ipAddress);
-                throw new IllegalArgumentException("This member account has been deactivated");
+        if (user != null && BCrypt.checkpw(plainPassword, user.getPasswordHash())) {
+            if (!"ACTIVE".equals(user.getStatus())) {
+                logger.warn("Login failed: Deactivated account. Identifier: {}, IP: {}", identifier, ipAddress);
+                writeLog("Logged In", user.getFullName(), "ROLE_ADMIN".equals(user.getRole()) ? "A" : "M", "FAILED", ipAddress);
+                throw new IllegalArgumentException("This account has been deactivated");
             }
-            writeLog("Logged In", member.getFullName(), "M", "SUCCESSFUL", ipAddress);
-            return new AuthResult(AuthResult.Role.MEMBER, member.getId(), member.getFullName());
+            logger.info("Login successful. Identifier: {}, IP: {}", identifier, ipAddress);
+            writeLog("Logged In", user.getFullName(), "ROLE_ADMIN".equals(user.getRole()) ? "A" : "M", "SUCCESSFUL", ipAddress);
+            
+            AuthResult.Role roleEnum = "ROLE_ADMIN".equals(user.getRole()) ? AuthResult.Role.ADMIN : AuthResult.Role.MEMBER;
+            return new AuthResult(roleEnum, user.getId(), user.getFullName());
         }
 
-        // Unknown identifier or wrong password — log a failed attempt
-        writeLog("Logged In", identifier, "M", "FAILED", ipAddress);
-        throw new IllegalArgumentException("Invalid credentials. Use your National ID or email.");
+        logger.warn("Login failed: Invalid credentials. Identifier: {}, IP: {}", identifier, ipAddress);
+        writeLog("Logged In", identifier, "U", "FAILED", ipAddress);
+        throw new IllegalArgumentException("Invalid credentials.");
     }
 
-    /** Records a logout for the given display name. */
     public void recordLogout(String displayName, String actorType, String ipAddress) {
         writeLog("Logged Out", displayName, actorType, "SUCCESSFUL", ipAddress);
     }
-
-    // ---- private helpers ------------------
 
     private void writeLog(String action, String actorName, String actorType,
                           String status, String ipAddress) {
@@ -95,8 +75,8 @@ public class AuthService {
             log.setStatus(status);
             log.setIpAddress(ipAddress);
             systemLogDAO.save(log);
-        } catch (Exception ignored) {
-            // Logging must never crash the business flow
+        } catch (Exception e) {
+            logger.error("Failed to write system log to database.", e);
         }
     }
 }
