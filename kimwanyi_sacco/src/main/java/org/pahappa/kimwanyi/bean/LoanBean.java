@@ -34,8 +34,8 @@ public class LoanBean implements Serializable {
     /** Apply for a loan. */
     public String applyForLoan() {
         try {
-            Long memberId = loginBean.getCurrentUser().getUserId();
-            loanService.applyForLoan(memberId, requestedAmount, reason);
+            Long userId = loginBean.getCurrentUser().getUserId();
+            loanService.applyForLoan(userId, requestedAmount, reason);
             AuditLogService.log("Loan Application",
                     "UGX " + requestedAmount + " - " + reason,
                     loginBean.getCurrentUser().getDisplayName(), "M", "SUCCESSFUL");
@@ -54,8 +54,8 @@ public class LoanBean implements Serializable {
     /** Repay active loan. */
     public String repayLoan() {
         try {
-            Long memberId = loginBean.getCurrentUser().getUserId();
-            Loan activeLoan = loanDAO.findActiveLoanByMemberId(memberId);
+            Long userId = loginBean.getCurrentUser().getUserId();
+            Loan activeLoan = loanDAO.findActiveLoanByUserId(userId);
             if (activeLoan == null) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_WARN, "You have no active loan to repay.", null));
@@ -77,11 +77,11 @@ public class LoanBean implements Serializable {
     }
 
     public List<LoanApplication> getMyApplications() {
-        return loanApplicationDAO.findByMemberId(loginBean.getCurrentUser().getUserId());
+        return loanApplicationDAO.findByUserId(loginBean.getCurrentUser().getUserId());
     }
 
     public Loan getMyActiveLoan() {
-        return loanDAO.findActiveLoanByMemberId(loginBean.getCurrentUser().getUserId());
+        return loanDAO.findActiveLoanByUserId(loginBean.getCurrentUser().getUserId());
     }
 
     // Getters & Setters
