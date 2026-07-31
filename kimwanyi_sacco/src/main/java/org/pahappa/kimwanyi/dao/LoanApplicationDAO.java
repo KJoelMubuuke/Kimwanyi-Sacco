@@ -10,18 +10,7 @@ import java.util.List;
 public class LoanApplicationDAO {
 
     public void save(LoanApplication application) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.persist(application);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.persist(application));
     }
 
     public LoanApplication findById(Long id) {
@@ -30,10 +19,10 @@ public class LoanApplicationDAO {
         }
     }
 
-    public List<LoanApplication> findByMemberId(Long memberId) {
+    public List<LoanApplication> findByUserId(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery("FROM LoanApplication l WHERE l.member.id = :memberId ORDER BY l.appliedAt DESC", LoanApplication.class)
-                    .setParameter("memberId", memberId)
+            return session.createQuery("FROM LoanApplication l WHERE l.user.id = :userId ORDER BY l.appliedAt DESC", LoanApplication.class)
+                    .setParameter("userId", userId)
                     .list();
         }
     }
@@ -45,33 +34,22 @@ public class LoanApplicationDAO {
         }
     }
 
-    public boolean hasPendingOrActive(Long memberId) {
+    public boolean hasPendingOrActive(Long userId) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             Long count = session.createQuery("""
                             SELECT COUNT(la)
                             FROM LoanApplication la
                             LEFT JOIN la.loan loan
-                            WHERE la.member.id = :memberId
+                            WHERE la.user.id = :userId
                               AND (la.status = 'PENDING' OR loan.status = 'ACTIVE')
                             """, Long.class)
-                    .setParameter("memberId", memberId)
+                    .setParameter("userId", userId)
                     .uniqueResult();
             return count > 0;
         }
     }
 
     public void update(LoanApplication application) {
-        Transaction tx = null;
-        Session session = HibernateUtil.getSessionFactory().openSession();
-        try {
-            tx = session.beginTransaction();
-            session.merge(application);
-            tx.commit();
-        } catch (Exception e) {
-            if (tx != null) tx.rollback();
-            throw e;
-        } finally {
-            session.close();
-        }
+        HibernateUtil.executeInTransaction(session -> session.merge(application));
     }
 }
