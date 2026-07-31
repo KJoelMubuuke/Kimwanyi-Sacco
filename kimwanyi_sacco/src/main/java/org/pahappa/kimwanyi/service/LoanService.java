@@ -1,33 +1,19 @@
 package org.pahappa.kimwanyi.service;
 
 import org.hibernate.Session;
-import org.pahappa.kimwanyi.dao.AdminDAO;
+import org.pahappa.kimwanyi.dao.UserDAO;
 import org.pahappa.kimwanyi.dao.LoanApplicationDAO;
 import org.pahappa.kimwanyi.dao.LoanRepaymentDAO;
-import org.pahappa.kimwanyi.model.Admin;
+import org.pahappa.kimwanyi.model.User;
 import org.pahappa.kimwanyi.model.Loan;
 import org.pahappa.kimwanyi.model.LoanApplication;
 import org.pahappa.kimwanyi.model.LoanRepayment;
-import org.pahappa.kimwanyi.model.Member;
 import org.pahappa.kimwanyi.service.AuditLogService;
 import org.pahappa.kimwanyi.util.HibernateUtil;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Loan application, approval, rejection and repayment.
- *
- * Same reasoning as AccountService: approveLoan() touches two tables
- * (loan_applications AND loans) and must do it in one Hibernate session,
- * not by chaining LoanApplicationDAO.update() + a separate save of Loan -
- * otherwise a failure between the two could approve an application with
- * no loan actually created, or the reverse.
- *
- * repayLoan() is NOT reimplemented here - LoanRepaymentDAO.recordPayment()
- * already does the active-check, remaining-balance check, and auto-flip
- * to REPAID atomically in one session. This just calls it.
- */
 public class LoanService {
 
     private static final BigDecimal INTEREST_RATE = new BigDecimal("0.10"); // flat 10%
@@ -35,26 +21,20 @@ public class LoanService {
 
     private final LoanApplicationDAO loanApplicationDAO = new LoanApplicationDAO();
     private final LoanRepaymentDAO loanRepaymentDAO = new LoanRepaymentDAO();
-    private final AdminDAO adminDAO = new AdminDAO();
+    private final UserDAO userDAO = new UserDAO();
     private final AccountService accountService = new AccountService();
 
-    /**
-     * @throws IllegalArgumentException if amount is not positive, or exceeds
-     *         3x the member's current savings balance
-     * @throws IllegalStateException if the member already has a pending
-     *         application or an active loan
-     */
-    public LoanApplication applyForLoan(Long memberId, BigDecimal requestedAmount, String reason) {
+    public LoanApplication applyForLoan(Long userId, BigDecimal requestedAmount, String reason) {
         if (requestedAmount == null || requestedAmount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Requested amount must be greater than zero");
         }
 
-        if (loanApplicationDAO.hasPendingOrActive(memberId)) {
+        if (loanApplicationDAO.hasPendingOrActive(userId)) {
             throw new IllegalStateException(
                     "Member already has a pending application or an active loan - must be resolved first");
         }
 
-        BigDecimal savingsBalance = accountService.getBalance(memberId);
+        BigDecimal savingsBalance = accountService.getBalance(userId);
         BigDecimal maxAllowed = savingsBalance.multiply(MAX_LOAN_MULTIPLIER);
         if (requestedAmount.compareTo(maxAllowed) > 0) {
             throw new IllegalArgumentException(
@@ -62,12 +42,9 @@ public class LoanService {
         }
 
         LoanApplication application = new LoanApplication();
-        // LoanApplication needs a Member reference, not just an id, since
-        // it's a @ManyToOne. A detached Member with only the id set is
-        // enough for Hibernate to persist the FK correctly.
-        Member memberRef = new Member();
-        memberRef.setId(memberId);
-        application.setMember(memberRef);
+        User userRef = new User();
+        userRef.setId(userId);
+        application.setUser(userRef);
         application.setRequestedAmount(requestedAmount);
         application.setReason(reason);
         application.setStatus("PENDING");
@@ -76,16 +53,9 @@ public class LoanService {
         return application;
     }
 
-    /**
-     * Approves a PENDING application and creates the corresponding Loan
-     * in the same transaction.
-     *
-     * @throws IllegalStateException if the application doesn't exist or
-     *         isn't PENDING
-     */
-    public Loan approveLoan(Long applicationId, Long adminId) {
+    public Loan approveLoan(Long applicationId, Long adminUserId) {
         org.hibernate.Transaction tx = null;
-        Admin admin = null;
+        User admin = null;
         Session session = HibernateUtil.getSessionFactory().openSession();
         try {
             tx = session.beginTransaction();
@@ -98,9 +68,9 @@ public class LoanService {
                 throw new IllegalStateException("Only PENDING applications can be approved");
             }
 
-            admin = session.get(Admin.class, adminId);
-            if (admin == null) {
-                throw new IllegalStateException("Admin not found: " + adminId);
+            admin = session.get(User.class, adminUserId);
+            if (admin == null || !"ROLE_ADMIN".equals(admin.getRole())) {
+                throw new IllegalStateException("Admin not found: " + adminUserId);
             }
 
             LocalDateTime now = LocalDateTime.now();
@@ -115,7 +85,7 @@ public class LoanService {
 
             Loan loan = new Loan();
             loan.setLoanApplication(application);
-            loan.setMember(application.getMember());
+            loan.setUser(application.getUser());
             loan.setPrincipal(principal);
             loan.setInterestAmount(interestAmount);
             loan.setTotalRepayable(totalRepayable);
@@ -129,6 +99,12 @@ public class LoanService {
             AuditLogService.log("Loan Approved",
                     "Application #" + applicationId + " | Amount: UGX " + principal,
                     admin.getFullName(), "A", "SUCCESSFUL");
+            
+            // Send email notification to user
+            if (application.getUser() != null && application.getUser().getEmail() != null) {
+                 EmailService.sendEmail(application.getUser().getEmail(), "Loan Approved", "Your loan of UGX " + principal + " has been approved.");
+            }
+                    
             return loan;
 
         } catch (Exception e) {
@@ -141,11 +117,7 @@ public class LoanService {
         }
     }
 
-    /**
-     * @throws IllegalStateException if the application doesn't exist or
-     *         isn't PENDING
-     */
-    public LoanApplication rejectLoan(Long applicationId, Long adminId, String rejectionReason) {
+    public LoanApplication rejectLoan(Long applicationId, Long adminUserId, String rejectionReason) {
         LoanApplication application = loanApplicationDAO.findById(applicationId);
         if (application == null) {
             throw new IllegalStateException("Loan application not found: " + applicationId);
@@ -154,9 +126,9 @@ public class LoanService {
             throw new IllegalStateException("Only PENDING applications can be rejected");
         }
 
-        Admin admin = adminDAO.findById(adminId);
-        if (admin == null) {
-            throw new IllegalStateException("Admin not found: " + adminId);
+        User admin = userDAO.findById(adminUserId);
+        if (admin == null || !"ROLE_ADMIN".equals(admin.getRole())) {
+            throw new IllegalStateException("Admin not found: " + adminUserId);
         }
 
         application.setStatus("REJECTED");
@@ -168,15 +140,86 @@ public class LoanService {
         AuditLogService.log("Loan Rejected",
                 "Application #" + applicationId + " | Reason: " + rejectionReason,
                 admin.getFullName(), "A", "INFO");
+                
+        // Send email notification to user
+        if (application.getUser() != null && application.getUser().getEmail() != null) {
+             EmailService.sendEmail(application.getUser().getEmail(), "Loan Rejected", "Your loan application was rejected. Reason: " + rejectionReason);
+        }
+                
         return application;
     }
 
-    /**
-     * Delegates straight to LoanRepaymentDAO.recordPayment(), which already
-     * handles the active-check, remaining-balance validation, and auto-flip
-     * to REPAID atomically - no need to duplicate that logic here.
-     */
     public LoanRepayment repay(Long loanId, BigDecimal amount) {
-        return loanRepaymentDAO.recordPayment(loanId, amount);
+        if (loanId == null) {
+            throw new IllegalArgumentException("loanId is required");
+        }
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Repayment amount must be greater than zero");
+        }
+
+        org.hibernate.Transaction tx = null;
+        Session session = HibernateUtil.getSessionFactory().openSession();
+        try {
+            tx = session.beginTransaction();
+
+            // 1. Get Loan
+            Loan loan = session.get(Loan.class, loanId);
+            if (loan == null) {
+                throw new IllegalArgumentException("Loan not found for id " + loanId);
+            }
+            if (!"ACTIVE".equals(loan.getStatus())) {
+                throw new IllegalStateException("Only active loans can receive repayments");
+            }
+            if (amount.compareTo(loan.getRemainingBalance()) > 0) {
+                throw new IllegalArgumentException("Repayment amount cannot exceed the remaining loan balance");
+            }
+
+            // 2. Withdraw from Savings Account directly (atomic)
+            org.pahappa.kimwanyi.model.SavingsAccount account = session.createQuery(
+                            "FROM SavingsAccount s WHERE s.user.id = :userId", org.pahappa.kimwanyi.model.SavingsAccount.class)
+                    .setParameter("userId", loan.getUser().getId())
+                    .uniqueResult();
+            if (account == null) {
+                throw new IllegalStateException("No savings account found for member " + loan.getUser().getId());
+            }
+            BigDecimal newBalance = account.getBalance().subtract(amount);
+            if (newBalance.compareTo(new BigDecimal("20000.00")) < 0) {
+                throw new IllegalArgumentException(
+                        "Loan repayment would take savings balance below the required minimum of 20000.00");
+            }
+            account.setBalance(newBalance);
+            session.merge(account);
+
+            // 3. Record Transaction
+            org.pahappa.kimwanyi.model.Transaction transaction = new org.pahappa.kimwanyi.model.Transaction();
+            transaction.setSavingsAccount(account);
+            transaction.setType("WITHDRAWAL");
+            transaction.setAmount(amount);
+            transaction.setBalanceAfter(newBalance);
+            transaction.setDescription("Loan Repayment for Loan #" + loanId);
+            session.persist(transaction);
+
+            // 4. Update Loan Balance
+            BigDecimal remainingBalance = loan.getRemainingBalance().subtract(amount);
+            loan.setRemainingBalance(remainingBalance);
+            if (remainingBalance.compareTo(BigDecimal.ZERO) == 0) {
+                loan.setStatus("REPAID");
+            }
+            session.merge(loan);
+
+            // 5. Record Repayment
+            LoanRepayment repayment = new LoanRepayment();
+            repayment.setLoan(loan);
+            repayment.setAmount(amount);
+            session.persist(repayment);
+
+            tx.commit();
+            return repayment;
+        } catch (Exception e) {
+            if (tx != null) tx.rollback();
+            throw e;
+        } finally {
+            session.close();
+        }
     }
 }
