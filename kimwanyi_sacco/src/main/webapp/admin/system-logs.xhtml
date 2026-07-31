@@ -1,136 +1,317 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml"
-   xmlns:h="http://java.sun.com/jsf/html"
-   xmlns:f="http://java.sun.com/jsf/core">
-<h:head>
-  <title>System Logs — Kimwanyi SACCO Admin</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <h:outputStylesheet library="css" name="sacco.css"/>
-</h:head>
-<h:body>
-<div class="layout-wrapper">
+<ui:composition template="/WEB-INF/templates/admin-layout.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:ui="http://java.sun.com/jsf/facelets">
+  <ui:param name="activePage" value="logs" />
+  <ui:define name="title">System Logs — Kimwanyi SACCO Admin</ui:define>
+  <ui:define name="topbar-title">System Logs</ui:define>
+  <ui:define name="head">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </ui:define>
+  <ui:define name="content">
 
-  <!-- Sidebar -->
-  <nav class="sidebar">
-    <div class="sidebar-brand">
-      <h1><h:graphicImage library="images" name="site-icon.png" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;"/> Kimwanyi SACCO</h1>
-      <span class="brand-sub">Admin Panel</span>
-    </div>
-            <div class="sidebar-nav">
-      <h:link outcome="/admin/dashboard.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg> Dashboard
-      </h:link>
-      <h:link outcome="/admin/members.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg> Members
-      </h:link>
-      <h:link outcome="/admin/transactions.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg> Transactions
-      </h:link>
-      <h:link outcome="/admin/loans.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8v8m0-8V6m0 12v-2m-4.5-5a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0z"></path></svg> Loans
-      </h:link>
-      <h:link outcome="/admin/system-logs.xhtml">
-        <svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> System Logs
-      </h:link>
-    </div>
-    <div class="sidebar-footer">
-      <h:form>
-        <h:commandLink action="#{loginBean.logout}" styleClass="nav-btn" style="color:#f5c2c2; display:flex; align-items:center;"><svg class="nav-icon" style="width:18px; height:18px; margin-right:10px; vertical-align:text-bottom;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg> Log Out</h:commandLink>
-      </h:form>
-    </div>
-  </nav>
+    <!-- CHARTS ROW -->
+    <div class="page-body" style="padding-bottom: 0;">
+      <div class="logs-charts-row">
 
-  <!-- Main -->
-  <div class="main-content">
-    <div class="topbar">
-      <div>
-        <span class="topbar-title">System Logs</span>
-      </div>
-      <div class="topbar-right">
-        <div class="profile-dropdown-wrapper">
-          <button class="profile-btn" onclick="toggleProfileMenu()" type="button">
-            <h:graphicImage library="images" name="generic-user.png" styleClass="profile-avatar" style="width:30px; height:30px; border-radius:50%; object-fit:cover;"/>
-            <span><h:outputText value="#{loginBean.currentUser.displayName}"/></span>
-            <span class="dropdown-arrow">▾</span>
-          </button>
-                    <div class="profile-dropdown" id="profileDropdown">
-            <div class="profile-dropdown-header">
-              <span class="profile-role">System Administrator</span>
-              <span class="profile-role-tag">(Admin)</span>
+        <!-- Bar Chart: Log Activity -->
+        <div class="card logs-chart-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div>
+              <h3 style="font-size:1rem; font-weight:700; color:#333; margin:0;">Log Activity</h3>
+              <p style="font-size:.78rem; color:#888; margin:3px 0 0;">Track your system events</p>
             </div>
-            <h:link outcome="/admin/my-profile.xhtml" styleClass="profile-menu-item"><h:graphicImage library="images" name="generic-user.png" style="width:16px; height:16px; vertical-align:middle; margin-right:8px;"/> My Profile</h:link>
-            <h:form styleClass="profile-menu-form">
-              <h:commandLink action="#{loginBean.logout}" styleClass="profile-menu-item sign-out-btn" style="display:flex; align-items:center;"><h:graphicImage library="images" name="logout.png" style="width:16px; height:16px; margin-right:8px;"/> Sign Out</h:commandLink>
+            <span style="font-size:.75rem; color:#888;">All Time</span>
+          </div>
+          <div style="height:220px; position:relative;">
+            <canvas id="logBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart: Distribution -->
+        <div class="card logs-chart-card logs-donut-card">
+          <div style="margin-bottom:16px;">
+            <h3 style="font-size:1rem; font-weight:700; color:#333; margin:0;">Log Distribution</h3>
+            <p style="font-size:.78rem; color:#888; margin:3px 0 0;">Track your log types by category</p>
+          </div>
+          <div style="height:180px; position:relative; display:flex; align-items:center; justify-content:center;">
+            <canvas id="logDonutChart"></canvas>
+          </div>
+          <!-- Legend -->
+          <div class="donut-legend">
+            <span class="donut-leg-item"><span class="donut-dot" style="background:#2ecc71;"></span> Successes: #{systemLogsBean.successLogs}</span>
+            <span class="donut-leg-item"><span class="donut-dot" style="background:#e74c3c;"></span> Errors: #{systemLogsBean.errorLogs}</span>
+            <span class="donut-leg-item"><span class="donut-dot" style="background:#3498db;"></span> Info: #{systemLogsBean.infoLogs}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="page-body" style="padding-top: 0;">
+
+      <!-- FILTER TOOLBAR ROW -->
+      <div class="filter-toolbar">
+        <div class="filter-dropdown-wrapper" id="filterDropdownWrapper">
+          <button type="button" class="filter-trigger-btn" onclick="toggleFilterDropdown()">
+            <i class="fa-solid fa-filter"></i>
+            <span>Filters</span>
+            <span class="filter-count-badge" style="margin-left:6px;">#{systemLogsBean.totalLogs}</span>
+            <i class="fa-solid fa-chevron-down filter-chevron" id="filterChevron"></i>
+          </button>
+
+          <!-- Dropdown Panel -->
+          <div class="filter-dropdown-panel" id="filterDropdownPanel">
+            <h:form id="filterForm">
+              <div class="filter-dropdown-grid">
+                <!-- Search -->
+                <div class="filter-dd-item">
+                  <div class="filter-label">Search</div>
+                  <div class="filter-input-group">
+                    <i class="fa-solid fa-magnifying-glass filter-input-icon"></i>
+                    <h:inputText value="#{systemLogsBean.searchQuery}" styleClass="filter-styled-input" placeholder="Action, User, IP...">
+                      <f:ajax event="keyup" delay="300" listener="#{systemLogsBean.filterLogs}" render=":logDashboard"/>
+                    </h:inputText>
+                  </div>
+                </div>
+                <!-- Severity -->
+                <div class="filter-dd-item">
+                  <div class="filter-label">Severity</div>
+                  <div class="filter-input-group">
+                    <i class="fa-solid fa-triangle-exclamation filter-input-icon"></i>
+                    <h:selectOneMenu value="#{systemLogsBean.filterSeverity}" styleClass="filter-styled-select">
+                      <f:selectItem itemLabel="All Severities" itemValue="ALL" />
+                      <f:selectItem itemLabel="Errors Only" itemValue="FAILED" />
+                      <f:selectItem itemLabel="Successes Only" itemValue="SUCCESSFUL" />
+                      <f:selectItem itemLabel="Info Only" itemValue="INFO" />
+                      <f:ajax event="change" listener="#{systemLogsBean.filterLogs}" render=":logDashboard"/>
+                    </h:selectOneMenu>
+                  </div>
+                </div>
+                <!-- Actor Type -->
+                <div class="filter-dd-item">
+                  <div class="filter-label">Actor Type</div>
+                  <div class="filter-input-group">
+                    <i class="fa-solid fa-users filter-input-icon"></i>
+                    <h:selectOneMenu value="#{systemLogsBean.filterActorType}" styleClass="filter-styled-select">
+                      <f:selectItem itemLabel="All Actors" itemValue="ALL" />
+                      <f:selectItem itemLabel="System Admins" itemValue="A" />
+                      <f:selectItem itemLabel="Members" itemValue="M" />
+                      <f:ajax event="change" listener="#{systemLogsBean.filterLogs}" render=":logDashboard"/>
+                    </h:selectOneMenu>
+                  </div>
+                </div>
+                <!-- Reset -->
+                <div class="filter-dd-item filter-dd-reset">
+                  <h:commandButton value="Reset" action="#{systemLogsBean.clearFilters}" styleClass="sacco-btn secondary-btn" style="width:100%; margin-top:18px;">
+                    <f:ajax render="@form :logDashboard"/>
+                  </h:commandButton>
+                </div>
+              </div>
             </h:form>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="page-body">
+      <!-- MAIN LOG AREA (full width) -->
+      <h:panelGroup id="logDashboard" layout="block" class="logs-full-area">
 
-      <div class="card">
-        <div class="card-header">
-           System Logs
-          <span class="logs-badge">All</span>
+        <!-- Visual Timeline / Summary -->
+        <h:form id="timelineForm">
+          <div class="timeline-summary">
+            <h:commandLink action="#{systemLogsBean.filterLogs}" styleClass="stat-box clickable-stat">
+              <f:setPropertyActionListener target="#{systemLogsBean.filterSeverity}" value="ALL" />
+              <f:ajax render="@form :filterForm :logDashboard" />
+              <span class="stat-value">#{systemLogsBean.totalLogs}</span>
+              <span class="stat-label">Total Logs</span>
+            </h:commandLink>
+            <h:commandLink action="#{systemLogsBean.filterLogs}" styleClass="stat-box error-stat clickable-stat">
+              <f:setPropertyActionListener target="#{systemLogsBean.filterSeverity}" value="FAILED" />
+              <f:ajax render="@form :filterForm :logDashboard" />
+              <span class="stat-value">#{systemLogsBean.errorLogs}</span>
+              <span class="stat-label">Errors</span>
+            </h:commandLink>
+            <h:commandLink action="#{systemLogsBean.filterLogs}" styleClass="stat-box success-stat clickable-stat">
+              <f:setPropertyActionListener target="#{systemLogsBean.filterSeverity}" value="SUCCESSFUL" />
+              <f:ajax render="@form :filterForm :logDashboard" />
+              <span class="stat-value">#{systemLogsBean.successLogs}</span>
+              <span class="stat-label">Successes</span>
+            </h:commandLink>
+            <h:commandLink action="#{systemLogsBean.filterLogs}" styleClass="stat-box info-stat clickable-stat">
+              <f:setPropertyActionListener target="#{systemLogsBean.filterSeverity}" value="INFO" />
+              <f:ajax render="@form :filterForm :logDashboard" />
+              <span class="stat-value">#{systemLogsBean.infoLogs}</span>
+              <span class="stat-label">Info</span>
+            </h:commandLink>
+          </div>
+        </h:form>
+
+
+        <!-- Log Stream -->
+        <div class="log-stream">
+          <h:panelGroup rendered="#{empty systemLogsBean.logs}">
+             <div class="empty-state">No logs match your filter criteria.</div>
+          </h:panelGroup>
+
+          <ui:repeat value="#{systemLogsBean.logs}" var="log" xmlns:ui="http://java.sun.com/jsf/facelets">
+            <details class="log-card severity-#{log.status.toLowerCase()}">
+              <summary class="log-card-header">
+                <div class="log-meta">
+                  <span class="log-badge #{log.status == 'FAILED' ? 'badge-error' : (log.status == 'SUCCESSFUL' ? 'badge-success' : 'badge-info')}">
+                    #{log.status}
+                  </span>
+                  <span class="log-time">#{log.createdAtDisplay}</span>
+                </div>
+                <div class="log-action">
+                  <strong>#{log.action}</strong>
+                </div>
+                <div class="log-expand-icon">▼</div>
+              </summary>
+              <div class="log-card-body">
+                <div class="log-detail-row">
+                  <span class="log-detail-label">Actor Name:</span>
+                  <span class="log-detail-value">#{empty log.actorName ? 'System' : log.actorName} 
+                    <h:outputText value="(Admin)" rendered="#{log.actorType == 'A'}" styleClass="tag tag-admin"/>
+                    <h:outputText value="(Member)" rendered="#{log.actorType == 'M'}" styleClass="tag tag-member"/>
+                  </span>
+                </div>
+                <div class="log-detail-row">
+                  <span class="log-detail-label">IP Address:</span>
+                  <span class="log-detail-value">#{empty log.ipAddress ? 'N/A' : log.ipAddress}</span>
+                </div>
+                <div class="log-detail-row">
+                  <span class="log-detail-label">System ID:</span>
+                  <span class="log-detail-value"># #{log.id}</span>
+                </div>
+              </div>
+            </details>
+          </ui:repeat>
         </div>
-        <div class="table-wrap">
-          <h:dataTable value="#{systemLogsBean.allLogs}" var="log" styleClass="sacco-table">
-            <h:column>
-              <f:facet name="header">#</f:facet>
-              <h:outputText value="#{log.id}"/>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Date / Time</f:facet>
-              <h:outputText value="#{log.createdAtDisplay}"/>
-            </h:column>
-            <h:column>
-              <f:facet name="header">IP Address</f:facet>
-              <h:outputText value="#{log.ipAddress}" styleClass="log-ip"/>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Action</f:facet>
-              <h:outputText value="#{log.action}"/>
-              <h:outputText value=": #{log.actorName}" rendered="#{not empty log.actorName}"/>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Status</f:facet>
-              <h:outputText value="Successful"
-                     styleClass="log-badge log-success"
-                     rendered="#{log.status == 'SUCCESSFUL'}"/>
-              <h:outputText value="Failed"
-                     styleClass="log-badge log-failed"
-                     rendered="#{log.status == 'FAILED'}"/>
-              <h:outputText value="Info"
-                     styleClass="log-badge log-info"
-                     rendered="#{log.status == 'INFO'}"/>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Type</f:facet>
-              <h:outputText value="Member" rendered="#{log.actorType == 'M'}" styleClass="badge badge-info"/>
-              <h:outputText value="Admin" rendered="#{log.actorType == 'A'}" styleClass="badge badge-success"/>
-            </h:column>
-          </h:dataTable>
-        </div>
-      </div>
+
+      </h:panelGroup>
 
     </div>
-  </div>
+  </ui:define>
+  <ui:define name="scripts">
+    <script>
+      function toggleFilterDropdown() {
+        var panel   = document.getElementById('filterDropdownPanel');
+        var chevron = document.getElementById('filterChevron');
+        var isOpen  = panel.classList.toggle('open');
+        chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
 
-</div>
-<script>
-  function toggleProfileMenu() {
-    var menu = document.getElementById('profileDropdown');
-    menu.classList.toggle('open');
-  }
-  document.addEventListener('click', function(e) {
-    var wrapper = document.querySelector('.profile-dropdown-wrapper');
-    if (wrapper &amp;&amp; !wrapper.contains(e.target)) {
-      var menu = document.getElementById('profileDropdown');
-      if (menu) menu.classList.remove('open');
-    }
-  });
-</script>
-</h:body>
-</html>
+      document.addEventListener('click', function(e) {
+        // Close filter dropdown when clicking outside
+        var filterWrapper = document.getElementById('filterDropdownWrapper');
+        if (filterWrapper &amp;&amp; !filterWrapper.contains(e.target)) {
+          var panel   = document.getElementById('filterDropdownPanel');
+          var chevron = document.getElementById('filterChevron');
+          if (panel)   panel.classList.remove('open');
+          if (chevron) chevron.style.transform = 'rotate(0deg)';
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', function() {
+        var successCount = #{systemLogsBean.successLogs};
+        var errorCount   = #{systemLogsBean.errorLogs};
+        var infoCount    = #{systemLogsBean.infoLogs};
+        var totalCount   = successCount + errorCount + infoCount;
+
+        // Bar Chart with rich hover tooltips
+        var barCtx = document.getElementById('logBarChart').getContext('2d');
+        new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Successes', 'Errors', 'Info'],
+            datasets: [{
+              label: 'Log Count',
+              data: [successCount, errorCount, infoCount],
+              backgroundColor: [
+                'rgba(46, 204, 113, 0.75)',
+                'rgba(231, 76, 60, 0.75)',
+                'rgba(52, 152, 219, 0.75)'
+              ],
+              borderColor: ['#2ecc71', '#e74c3c', '#3498db'],
+              borderWidth: 2,
+              borderRadius: 8,
+              borderSkipped: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1a2a1e',
+                titleColor: '#fff',
+                bodyColor: '#a9cce3',
+                padding: 12,
+                cornerRadius: 8,
+                callbacks: {
+                  title: function(items) {
+                    return items[0].label + ' Logs';
+                  },
+                  label: function(item) {
+                    var pct = totalCount > 0 ? ((item.raw / totalCount) * 100).toFixed(1) : 0;
+                    return '  Count: ' + item.raw + '  (' + pct + '% of total)';
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: '#888' },
+                grid: { color: 'rgba(0,0,0,0.05)' }
+              },
+              x: {
+                ticks: { color: '#555', font: { weight: '600' } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+
+        // Donut Chart with percentage tooltips
+        var donutCtx = document.getElementById('logDonutChart').getContext('2d');
+        new Chart(donutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Successes', 'Errors', 'Info'],
+            datasets: [{
+              data: [successCount, errorCount, infoCount],
+              backgroundColor: ['#2ecc71', '#e74c3c', '#3498db'],
+              borderWidth: 0,
+              hoverOffset: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1a2a1e',
+                titleColor: '#fff',
+                bodyColor: '#a9cce3',
+                padding: 10,
+                cornerRadius: 8,
+                callbacks: {
+                  label: function(item) {
+                    var pct = totalCount > 0 ? ((item.raw / totalCount) * 100).toFixed(1) : 0;
+                    return '  ' + item.label + ': ' + item.raw + ' (' + pct + '%)';
+                  }
+                }
+              }
+            }
+          }
+        });
+      });
+    </script>
+  </ui:define>
+</ui:composition>
