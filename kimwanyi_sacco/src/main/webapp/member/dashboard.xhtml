@@ -7,77 +7,106 @@
   <ui:define name="title">Member Dashboard — Kimwanyi SACCO</ui:define>
   <ui:define name="topbar-title">Dashboard</ui:define>
   <ui:define name="content">
-      <!-- Balance Stat -->
-      <div class="stats-grid">
-        <div class="stat-card success">
-          <span class="stat-label">Current Savings Balance</span>
-          <div class="balance-display">
-            <span class="balance-currency">UGX</span>
-            <span class="balance-amount">
-              <h:outputText value="#{memberDashboardBean.balance}">
-                <f:convertNumber groupingUsed="true" minFractionDigits="2"/>
-              </h:outputText>
-            </span>
-          </div>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Minimum Balance Required</span>
-          <div class="stat-value money">UGX 20,000</div>
-        </div>
-        <div class="stat-card accent">
-          <span class="stat-label">Savings Interest Rate</span>
-          <div class="stat-value">5% p.a.</div>
+
+    <!-- Balance Stats -->
+    <div class="stats-grid">
+      <div class="stat-card success">
+        <span class="stat-label">Current Savings Balance</span>
+        <div class="balance-display">
+          <span class="balance-currency">UGX</span>
+          <span class="balance-amount">
+            <h:outputText value="#{memberDashboardBean.balance}">
+              <f:convertNumber groupingUsed="true" minFractionDigits="2"/>
+            </h:outputText>
+          </span>
         </div>
       </div>
-
-      <!-- Recent Transactions -->
-      <div class="card">
-        <div class="card-header">Recent Transactions</div>
-        <div class="table-wrap">
-          <h:dataTable value="#{memberDashboardBean.statement}" var="txn"
-                 styleClass="sacco-table" rowClasses="txn-row">
-            <h:column>
-              <f:facet name="header">Date</f:facet>
-              <h:outputText value="#{txn.createdAtDisplay}" />
-            </h:column>
-            <h:column>
-              <f:facet name="header">Type</f:facet>
-              <h:outputText value="#{txn.type}" styleClass="badge badge-success"
-                     rendered="#{txn.type == 'DEPOSIT'}"/>
-              <h:outputText value="#{txn.type}" styleClass="badge badge-warn"
-                     rendered="#{txn.type == 'WITHDRAWAL'}"/>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Amount (UGX)</f:facet>
-              <h:outputText value="#{txn.amount}">
-                <f:convertNumber groupingUsed="true" minFractionDigits="2"/>
-              </h:outputText>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Balance After (UGX)</f:facet>
-              <h:outputText value="#{txn.balanceAfter}">
-                <f:convertNumber groupingUsed="true" minFractionDigits="2"/>
-              </h:outputText>
-            </h:column>
-            <h:column>
-              <f:facet name="header">Description</f:facet>
-              <h:outputText value="#{txn.description}"/>
-            </h:column>
-          </h:dataTable>
-        </div>
+      <div class="stat-card">
+        <span class="stat-label">Minimum Balance Required</span>
+        <div class="stat-value money">UGX 20,000</div>
       </div>
-
-      <!-- Quick Actions -->
-      <div class="mt-8 grid-auto">
-        <div class="card">
-          <div class="card-header">Quick Actions</div>
-          <h:link outcome="/member/savings.xhtml" styleClass="btn btn-primary" style="margin-right:10px;">
-             Deposit / Withdraw
-          </h:link>
-          <h:link outcome="/member/loans.xhtml" styleClass="btn btn-outline" style="margin-top:10px;">
-             Apply for Loan
-          </h:link>
+      <div class="stat-card accent">
+        <span class="stat-label">Savings Interest Rate</span>
+        <div class="stat-value">5% p.a.</div>
       </div>
     </div>
+
+    <!-- Recent Transactions (last 5, no pagination needed here) -->
+    <div class="card">
+      <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+        <span><i class="fa fa-history" style="margin-right:8px;"></i>Recent Transactions</span>
+        <h:link outcome="/member/savings.xhtml" styleClass="btn btn-outline"
+                style="font-size:0.82rem;padding:5px 14px;">
+          View Full Statement →
+        </h:link>
+      </div>
+      <div class="table-wrap">
+        <h:dataTable value="#{memberDashboardBean.recentStatement}" var="txn"
+                     styleClass="sacco-table" rowClasses="txn-row">
+          <h:column>
+            <f:facet name="header">Date</f:facet>
+            <h:outputText value="#{txn.createdAtDisplay}"/>
+          </h:column>
+          <h:column>
+            <f:facet name="header">Type</f:facet>
+            <h:outputText value="DEPOSIT"    styleClass="badge badge-success" rendered="#{txn.type == 'DEPOSIT'}"/>
+            <h:outputText value="WITHDRAWAL" styleClass="badge badge-warn"    rendered="#{txn.type == 'WITHDRAWAL'}"/>
+          </h:column>
+          <h:column>
+            <f:facet name="header">Amount (UGX)</f:facet>
+            <h:outputText value="#{txn.amount}">
+              <f:convertNumber groupingUsed="true" minFractionDigits="2"/>
+            </h:outputText>
+          </h:column>
+          <h:column>
+            <f:facet name="header">Balance After (UGX)</f:facet>
+            <h:outputText value="#{txn.balanceAfter}">
+              <f:convertNumber groupingUsed="true" minFractionDigits="2"/>
+            </h:outputText>
+          </h:column>
+          <h:column>
+            <f:facet name="header">Description</f:facet>
+            <h:outputText value="#{txn.description}"/>
+          </h:column>
+        </h:dataTable>
+        <h:panelGroup rendered="#{empty memberDashboardBean.recentStatement}">
+          <div style="padding:20px;text-align:center;color:#888;">No transactions yet.</div>
+        </h:panelGroup>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-8 grid-auto">
+      <div class="card">
+        <div class="card-header">Quick Actions</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 0;">
+
+          <h:link outcome="/member/savings.xhtml" styleClass="btn btn-primary">
+            <i class="fa fa-piggy-bank" style="margin-right:6px;"></i>Deposit / Withdraw
+          </h:link>
+
+          <h:link outcome="/member/loans.xhtml" styleClass="btn btn-outline">
+            <i class="fa fa-hand-holding-usd" style="margin-right:6px;"></i>Apply for Loan
+          </h:link>
+
+          <!-- Downloads full CSV statement via StatementExportServlet -->
+          <h:outputLink value="#{request.contextPath}/member/statement.csv"
+             styleClass="btn btn-outline"
+             title="Download your full account statement as a CSV file">
+            <i class="fa fa-file-csv" style="margin-right:6px;"></i>Get Statement Docs
+          </h:outputLink>
+
+          <!-- Opens full paginated statement in a new tab for printing -->
+          <a href="#{request.contextPath}/member/savings.xhtml"
+             target="_blank"
+             class="btn btn-outline"
+             title="Open your account statement for printing">
+            <i class="fa fa-print" style="margin-right:6px;"></i>Print Statement
+          </a>
+
+        </div>
+      </div>
+    </div>
+
   </ui:define>
 </ui:composition>
