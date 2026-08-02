@@ -37,6 +37,17 @@ public class RegisterBean {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
             return null;
+        } catch (Exception e) {
+            String msg = e.getMessage();
+            // Friendly message for common DB constraint violations
+            if (msg != null && msg.toLowerCase().contains("duplicate")) {
+                msg = "An account with this National ID or email already exists.";
+            } else {
+                msg = "Registration failed. Please check your details and try again.";
+            }
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, msg, null));
+            return null;
         }
     }
 
