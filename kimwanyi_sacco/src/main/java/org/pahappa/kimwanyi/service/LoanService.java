@@ -215,6 +215,9 @@ public class LoanService {
 
             tx.commit();
             return repayment;
+        } catch (javax.persistence.OptimisticLockException e) {
+            if (tx != null) tx.rollback();
+            throw new IllegalStateException("Another transaction updated this account or loan at the exact same time. Please refresh and try again.");
         } catch (Exception e) {
             if (tx != null) tx.rollback();
             throw e;

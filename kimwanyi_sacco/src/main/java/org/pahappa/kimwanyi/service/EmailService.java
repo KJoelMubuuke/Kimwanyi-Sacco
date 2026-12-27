@@ -19,8 +19,8 @@ public class EmailService {
     // Hardcoded for development, ideally move to a properties file or ENV vars
     private static final String SMTP_HOST = "smtp.gmail.com";
     private static final String SMTP_PORT = "587";
-    private static final String SMTP_USERNAME = "your_email@gmail.com"; // TODO: Replace with real email
-    private static final String SMTP_PASSWORD = "your_app_password";    // TODO: Replace with app password
+    private static final String SMTP_USERNAME = System.getenv("SMTP_USER") != null ? System.getenv("SMTP_USER") : "your_email@gmail.com";
+    private static final String SMTP_PASSWORD = System.getenv("SMTP_PASSWORD") != null ? System.getenv("SMTP_PASSWORD") : "your_app_password";
 
     public static void sendEmail(String toAddress, String subject, String body) {
         executor.submit(() -> {

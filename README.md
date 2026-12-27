@@ -5,6 +5,40 @@ Built with: **JSF 2.2 · Hibernate 5 · MySQL 8 · BCrypt · Maven · Tomcat**
 
 ---
 
+## 1. Background
+
+**Kimwanyi SACCO** is a community savings and credit cooperative based in **Kimwanyi, Kira Municipality, Wakiso District**. It was started in **2016** by a group of local traders, boda-boda riders and teachers who wanted a trusted place to save and borrow without going to a commercial bank.
+
+---
+
+## 2. How They Worked Before This System
+
+Before this application, Kimwanyi SACCO ran almost entirely on paper — with one shared spreadsheet on the manager's laptop. A typical day looked like this:
+
+1. A member arrives and gives their name or membership number to the cashier.
+2. The cashier finds the member's physical passbook and the SACCO's ledger book to check their balance.
+3. For a deposit, the cashier writes the amount in the passbook, in the ledger and on a carbon-copy receipt.
+4. For a withdrawal, the cashier checks the ledger balance by hand before paying out.
+5. Loan applications are filled on a paper form and left for a loan officer to review, sometimes days later.
+6. At month end, the accountant manually adds up every ledger page to work out totals and interest.
+
+---
+
+## 3. The Problem Being Solved
+
+> *"When the ledger book and the passbook disagree, we do not know which one is correct, and members get angry."*
+
+Key problems this system addresses:
+
+- Members could withdraw more than they have because the cashier misread a balance.
+- It took almost a week after month-end to know how much money the SACCO actually held.
+- Identifying overdue loans required going through every physical file by hand.
+- If the manager's laptop was lost or the ledger book burned, everything was gone.
+- Two different members with the same name would have their accounts mixed up.
+- When a loan officer was away, nobody else could tell what stage a loan application was at.
+
+---
+
 ## Tech Stack
 
 | Layer      | Technology                        |
@@ -135,27 +169,93 @@ http://localhost:8080/kimwanyi_sacco/
 ## Project Structure
 
 ```
-kimwanyi_sacco/
-├── database/
-│   └── schema.sql                   # Full MySQL schema
-├── src/main/
-│   ├── java/org/pahappa/kimwanyi/
-│   │   ├── bean/                    # JSF Managed Beans (Admin, Member, Login, Profile)
-│   │   ├── dao/                     # Data Access Objects (Hibernate)
-│   │   ├── model/                   # JPA Entity classes (Member, Loan, SystemLog, etc.)
-│   │   ├── service/                 # Business logic & Email Notification layer
-│   │   └── web/                     # Filters (Auth) & Lifecycle Listeners
-│   ├── resources/
-│   │   └── hibernate.cfg.xml        # Database connection config
-│   └── webapp/
-│       ├── login.xhtml
-│       ├── register.xhtml
-│       ├── admin/                   # Admin protected views
-│       ├── member/                  # Member protected views
-│       └── resources/
-│           ├── css/sacco.css        # Global stylesheet
-│           └── images/              # Logos and UI icons
-└── pom.xml
+KimwanyiSacco/
+├── README.md
+├── LICENSE
+└── kimwanyi_sacco/                         # Maven project root
+    ├── pom.xml
+    ├── database/
+    │   └── schema.sql                      # Full MySQL schema
+    └── src/main/
+        ├── java/org/pahappa/kimwanyi/
+        │   ├── bean/                       # JSF Managed Beans
+        │   │   ├── AdminDashboardBean.java
+        │   │   ├── AdminLoansBean.java
+        │   │   ├── AdminMembersBean.java
+        │   │   ├── AdminProfileBean.java
+        │   │   ├── AdminTransactionsBean.java
+        │   │   ├── CreditAccountBean.java
+        │   │   ├── ForgotPasswordBean.java
+        │   │   ├── LoanBean.java
+        │   │   ├── LoginBean.java
+        │   │   ├── MemberDashboardBean.java
+        │   │   ├── ProfileBean.java
+        │   │   ├── RegisterBean.java
+        │   │   ├── SavingsBean.java
+        │   │   ├── SystemLogsBean.java
+        │   │   ├── SystemSettingsBean.java
+        │   │   └── TransactionTypeBean.java
+        │   ├── dao/                        # Data Access Objects (Hibernate)
+        │   │   ├── LoanApplicationDAO.java
+        │   │   ├── LoanDAO.java
+        │   │   ├── LoanRepaymentDAO.java
+        │   │   ├── SavingsAccountDAO.java
+        │   │   ├── SystemLogDAO.java
+        │   │   ├── TransactionDAO.java
+        │   │   ├── TransactionTypeDAO.java
+        │   │   └── UserDAO.java
+        │   ├── model/                      # JPA Entity classes
+        │   │   ├── Loan.java
+        │   │   ├── LoanApplication.java
+        │   │   ├── LoanRepayment.java
+        │   │   ├── SavingsAccount.java
+        │   │   ├── SystemLog.java
+        │   │   ├── Transaction.java
+        │   │   ├── TransactionType.java
+        │   │   └── User.java
+        │   ├── service/                    # Business logic & support services
+        │   │   ├── AccountService.java
+        │   │   ├── AuditLogService.java
+        │   │   ├── AuthResult.java
+        │   │   ├── AuthService.java
+        │   │   ├── DashboardService.java
+        │   │   ├── DashboardSummary.java
+        │   │   ├── EmailService.java
+        │   │   ├── LoanService.java
+        │   │   └── UserService.java
+        │   ├── util/
+        │   │   └── HibernateUtil.java      # Session factory bootstrap
+        │   └── web/                        # Filters & Lifecycle Listeners
+        │       ├── AppLifecycleListener.java
+        │       ├── AppStatusBean.java
+        │       └── AuthFilter.java
+        ├── resources/
+        │   ├── hibernate.cfg.xml           # Database connection config
+        │   └── logback.xml                 # Logging config
+        └── webapp/
+            ├── index.xhtml                 # Entry redirect
+            ├── login.xhtml
+            ├── register.xhtml
+            ├── forgot-password.xhtml
+            ├── admin/                      # Admin-only views
+            │   ├── dashboard.xhtml
+            │   ├── members.xhtml
+            │   ├── loans.xhtml
+            │   ├── transactions.xhtml
+            │   ├── system-logs.xhtml
+            │   └── my-profile.xhtml
+            ├── member/                     # Member-only views
+            │   ├── dashboard.xhtml
+            │   ├── savings.xhtml
+            │   ├── loans.xhtml
+            │   └── profile.xhtml
+            ├── resources/
+            │   ├── css/
+            │   │   └── sacco.css           # Global stylesheet
+            │   └── images/                 # UI icons and logos
+            └── WEB-INF/
+                ├── web.xml
+                └── faces-config.xml
 ```
 
 

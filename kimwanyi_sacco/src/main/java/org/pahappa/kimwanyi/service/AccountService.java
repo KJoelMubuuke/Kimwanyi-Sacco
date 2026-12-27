@@ -131,6 +131,9 @@ public class AccountService {
                     "M", "SUCCESSFUL");
             return transaction;
 
+        } catch (javax.persistence.OptimisticLockException e) {
+            if (tx != null) tx.rollback();
+            throw new IllegalStateException("Another transaction updated this account at the exact same time. Please refresh and try again.");
         } catch (Exception e) {
             if (tx != null) tx.rollback();
             throw e;

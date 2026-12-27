@@ -46,6 +46,10 @@ public class Loan {
     @Column(name = "approved_at", nullable = false)
     private LocalDateTime approvedAt;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
     @OneToMany(mappedBy = "loan", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("paidAt DESC")
     private List<LoanRepayment> repayments = new ArrayList<>();
@@ -79,6 +83,9 @@ public class Loan {
 
     public LocalDateTime getApprovedAt() { return approvedAt; }
     public void setApprovedAt(LocalDateTime approvedAt) { this.approvedAt = approvedAt; }
+
+    public Long getVersion() { return version; }
+    public void setVersion(Long version) { this.version = version; }
 
     private static final DateTimeFormatter DISPLAY_FORMAT = DateTimeFormatter.ofPattern("dd-MMM-yyyy");
     public String getApprovedAtDisplay() {

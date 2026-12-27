@@ -29,7 +29,18 @@ public class HibernateUtil {
     private static SessionFactory buildSessionFactory() {
         try {
             initializationError = null;
-            return new Configuration().configure("hibernate.cfg.xml").buildSessionFactory();
+            Configuration configuration = new Configuration().configure("hibernate.cfg.xml");
+            
+            // Override password from Environment Variable
+            String dbPassword = System.getenv("DB_PASSWORD");
+            if (dbPassword != null && !dbPassword.isBlank()) {
+                configuration.setProperty("hibernate.connection.password", dbPassword);
+            } else {
+                // Fallback for development only
+                configuration.setProperty("hibernate.connection.password", "light");
+            }
+
+            return configuration.buildSessionFactory();
         } catch (Throwable ex) {
             initializationError = ex;
             throw new IllegalStateException("SessionFactory creation failed", ex);

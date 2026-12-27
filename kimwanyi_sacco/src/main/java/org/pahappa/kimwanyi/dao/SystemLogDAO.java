@@ -37,7 +37,7 @@ public class SystemLogDAO {
     }
 
     /** Filtered logs for the dashboard. */
-    public List<SystemLog> findFilteredLogs(String severity, String actorType, String searchQuery) {
+    public List<SystemLog> findFilteredLogsPaginated(String severity, String actorType, String searchQuery, int first, int pageSize) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             StringBuilder hql = new StringBuilder("FROM SystemLog sl WHERE 1=1 ");
             
@@ -65,7 +65,37 @@ public class SystemLogDAO {
                 query.setParameter("search", "%" + searchQuery.trim().toLowerCase() + "%");
             }
             
-            return query.setMaxResults(500).list(); // Limit to 500 for performance on the dashboard
+            return query.setFirstResult(first).setMaxResults(pageSize).list();
+        }
+    }
+
+    public long countFilteredLogs(String severity, String actorType, String searchQuery) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            StringBuilder hql = new StringBuilder("SELECT count(sl) FROM SystemLog sl WHERE 1=1 ");
+            
+            if (severity != null && !severity.isEmpty() && !"ALL".equalsIgnoreCase(severity)) {
+                hql.append("AND sl.status = :severity ");
+            }
+            if (actorType != null && !actorType.isEmpty() && !"ALL".equalsIgnoreCase(actorType)) {
+                hql.append("AND sl.actorType = :actorType ");
+            }
+            if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+                hql.append("AND (lower(sl.action) LIKE :search OR lower(sl.actorName) LIKE :search OR sl.ipAddress LIKE :search) ");
+            }
+            
+            var query = session.createQuery(hql.toString(), Long.class);
+            
+            if (severity != null && !severity.isEmpty() && !"ALL".equalsIgnoreCase(severity)) {
+                query.setParameter("severity", severity);
+            }
+            if (actorType != null && !actorType.isEmpty() && !"ALL".equalsIgnoreCase(actorType)) {
+                query.setParameter("actorType", actorType);
+            }
+            if (searchQuery != null && !searchQuery.trim().isEmpty()) {
+                query.setParameter("search", "%" + searchQuery.trim().toLowerCase() + "%");
+            }
+            
+            return query.uniqueResult();
         }
     }
 }

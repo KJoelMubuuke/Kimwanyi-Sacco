@@ -189,6 +189,36 @@
           </ui:repeat>
         </div>
 
+        <!-- ── Pagination Bar ─────────────────────────────────────── -->
+        <h:form id="logPagerForm">
+          <h:panelGroup id="logPagerPanel" layout="block"
+               style="display:flex; align-items:center; justify-content:space-between;
+                      padding:14px 20px; background:#fff; border-top:1px solid #eee;
+                      border-radius:0 0 12px 12px; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            <span style="color:#666; font-size:0.88rem;">
+              Page <strong><h:outputText value="#{systemLogsBean.currentPage}"/></strong>
+              of <strong><h:outputText value="#{systemLogsBean.totalPages}"/></strong>
+              — <strong><h:outputText value="#{systemLogsBean.totalCount}"/></strong> total record(s)
+            </span>
+            <div style="display:flex; gap:10px;">
+              <h:commandButton value="← Prev"
+                               action="#{systemLogsBean.prevPage}"
+                               disabled="#{systemLogsBean.firstPage}"
+                               styleClass="sacco-btn secondary-btn"
+                               style="padding:6px 18px; border-radius:8px;">
+                <f:ajax render=":logDashboard :logPagerForm"/>
+              </h:commandButton>
+              <h:commandButton value="Next →"
+                               action="#{systemLogsBean.nextPage}"
+                               disabled="#{systemLogsBean.lastPage}"
+                               styleClass="sacco-btn"
+                               style="padding:6px 18px; border-radius:8px;">
+                <f:ajax render=":logDashboard :logPagerForm"/>
+              </h:commandButton>
+            </div>
+          </h:panelGroup>
+        </h:form>
+
       </h:panelGroup>
 
     </div>
