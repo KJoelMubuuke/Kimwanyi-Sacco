@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-only"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: kimwanyi_sacco
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Create the database from schema.sql
+        run: mysql -h 127.0.0.1 -uroot -pci-only < database/schema.sql
+      - name: Build and test
+        run: mvn -B verify
+        env:
+          SCHEMA_TEST_URL: jdbc:mysql://127.0.0.1:3306/kimwanyi_sacco?allowPublicKeyRetrieval=true&useSSL=false
+          SCHEMA_TEST_USER: root
+          SCHEMA_TEST_PASSWORD: ci-only
