@@ -1,92 +1,136 @@
 # Kimwanyi SACCO Management System
 
-A Java EE / JSF web application for managing a community savings and credit cooperative.
-Built with: **JSF 2.2 · Hibernate 5 · MySQL 8 · BCrypt · Maven · Tomcat**
+[![CI](https://github.com/KJoelMubuuke/Kimwanyi-Sacco/actions/workflows/ci.yml/badge.svg)](https://github.com/KJoelMubuuke/Kimwanyi-Sacco/actions/workflows/ci.yml)
 
----
+A web application that replaces the paper ledger of a savings and credit cooperative. Members save, withdraw, borrow and repay online; administrators review loans and manage accounts, with an audit trail of what happened.
 
-## Tech Stack
+**Java 17 · JSF 2.2 · Hibernate 5.6 · MySQL 8 · Tomcat 9**
 
-| Layer      | Technology                        |
-|------------|-----------------------------------|
-| Frontend   | JSF 2.2 (Facelets), custom CSS    |
-| Backend    | Java 17, JSF Managed Beans        |
-| ORM        | Hibernate 5.6 (HQL)               |
-| Database   | MySQL 8.x                         |
-| Auth       | BCrypt password hashing           |
-| Build      | Maven 3, WAR packaging            |
-| Server     | Apache Tomcat 9/10                |
+## Background
 
----
+**Kimwanyi SACCO** is a community savings and credit cooperative based in **Kimwanyi, Kira Municipality, Wakiso District**. It was started in **2016** by a group of local traders, boda-boda riders and teachers who wanted a trusted place to save and borrow without going to a commercial bank.
 
-## Prerequisites
+## How They Worked Before This System
 
-- **Java 17+**
-- **Apache Maven 3.6+**
-- **MySQL 8.x** running locally
-- **Apache Tomcat 9** (or compatible)
+Before this application, Kimwanyi SACCO ran almost entirely on paper — with one shared spreadsheet on the manager's laptop. A typical day looked like this:
 
----
+1. A member arrives and gives their name or membership number to the cashier.
+2. The cashier finds the member's physical passbook and the SACCO's ledger book to check their balance.
+3. For a deposit, the cashier writes the amount in the passbook, in the ledger and on a carbon-copy receipt.
+4. For a withdrawal, the cashier checks the ledger balance by hand before paying out.
+5. Loan applications are filled on a paper form and left for a loan officer to review, sometimes days later.
+6. At month end, the accountant manually adds up every ledger page to work out totals and interest.
 
-## Setup Instructions
+## The Problem Being Solved
 
-### 1. Create the Database
+> *"When the ledger book and the passbook disagree, we do not know which one is correct, and members get angry."*
 
-```sql
--- Run from the project root:
+Key problems this system addresses:
+
+- Members could withdraw more than they have because the cashier misread a balance.
+- It took almost a week after month-end to know how much money the SACCO actually held.
+- Identifying overdue loans required going through every physical file by hand.
+- If the manager's laptop was lost or the ledger book burned, everything was gone.
+- Two different members with the same name would have their accounts mixed up.
+- When a loan officer was away, nobody else could tell what stage a loan application was at.
+
+## Business Rules
+
+**Savings**
+- A withdrawal cannot take the balance below UGX 20,000.
+- Interest is 5% a year, posted at most once per calendar month.
+
+**Loans**
+- A member can borrow up to 3 times their savings, at a flat 10% interest.
+- A member can have only one pending application or active loan at a time.
+- Only administrators approve or reject, and each application is reviewed once.
+- Repayments come out of savings. The loan, the balance and the ledger change together or not at all.
+
+**Accounts**
+- National ID, membership number and email are unique.
+- Accounts are deactivated, never deleted.
+- Passwords need at least 8 characters, with letters and numbers.
+- Password reset codes last 10 minutes, work once, and lock after 5 wrong answers.
+
+## Architecture
+
+Dependencies point inwards, and `ArchitectureTest` fails the build if they stop doing so.
+
+```mermaid
+flowchart LR
+    web["web<br/>JSF beans, filters"] --> application["application<br/>use cases"]
+    infrastructure["infrastructure<br/>Hibernate, SMTP, BCrypt"] --> application
+    web -. "gets services from<br/>Application" .-> infrastructure
+    application --> domain["domain<br/>rules and ports"]
+    infrastructure --> domain
+```
+
+| Package | Responsibility |
+|---|---|
+| `domain.model` | Entities that enforce the business rules. They have no public setters. |
+| `domain.port` | Interfaces the domain needs, such as `SavingsRepository` |
+| `application` | One method per use case, each run as a single transaction |
+| `infrastructure` | Implementations of the ports. `Application` connects everything. |
+| `web` | Pages' backing beans, access control and CSV export |
+
+Decisions worth knowing:
+
+- **JPA annotations sit on the domain classes.** A separate set of persistence classes would be purer, but would double the model for little benefit at this size.
+- **Optimistic locking** protects balances: if two requests change the same account at once, one is asked to try again.
+
+### Data model
+
+```mermaid
+erDiagram
+    users ||--o| savings_accounts : owns
+    savings_accounts ||--o{ transactions : records
+    users ||--o{ loan_applications : submits
+    loan_applications ||--o| loans : becomes
+    users ||--o{ loans : owes
+    loans ||--o{ loan_repayments : "is repaid by"
+```
+
+The full definition is in [schema.sql](kimwanyi_sacco/database/schema.sql).
+
+## Getting Started
+
+You need Java 17, Maven, MySQL 8 and **Tomcat 9**. Tomcat 10 will not work, because it dropped the `javax` packages this project uses.
+
+**1. Create the database**
+
+```bash
 mysql -u root -p < kimwanyi_sacco/database/schema.sql
 ```
 
-### 2. Configure Database Credentials
+**2. Set the environment variables**
 
-Edit `kimwanyi_sacco/src/main/resources/hibernate.cfg.xml` and set:
+| Variable | Purpose | Default |
+|---|---|---|
+| `DB_PASSWORD` | Database password | none |
+| `DB_USER` | Database user | `root` |
+| `DB_URL` | JDBC URL | `jdbc:mysql://localhost:3306/kimwanyi_sacco` |
+| `SMTP_USER`, `SMTP_PASSWORD` | Email account. Without them no email is sent, so password reset will not work. | none |
+| `SMTP_HOST`, `SMTP_PORT` | Mail server | `smtp.gmail.com`, `587` |
 
-```xml
-<property name="hibernate.connection.url">jdbc:mysql://localhost:3306/kimwanyi_sacco</property>
-<property name="hibernate.connection.username">root</property>
-<property name="hibernate.connection.password">your_password</property>
-```
-
-### 3. Seed the Default Admin Account
-
-The system ships with no admin by default. Insert one manually:
-
-```sql
--- Password: admin123  (BCrypt hash below)
-INSERT INTO admins (username, full_name, password_hash, created_at, updated_at)
-VALUES ('admin', 'System Administrator',
-  '$2a$10$jyDYTP9WZV0Z3pDrP37T4eh25HtBKtwomiBcj68h4xKhNpQGXEbci',
-  NOW(), NOW());
-```
-
-> To generate a different password hash: use `BCrypt.hashpw("yourpassword", BCrypt.gensalt())` or any online BCrypt generator.
-
-### 4. Build the WAR
+**3. Build, and create the first administrator**
 
 ```bash
 cd kimwanyi_sacco
-mvn package -DskipTests
+mvn package
+ADMIN_USERNAME=admin ADMIN_PASSWORD='choose-a-long-password' \
+  java -cp "target/kimwanyi_sacco/WEB-INF/classes:target/kimwanyi_sacco/WEB-INF/lib/*" \
+  org.pahappa.kimwanyi.infrastructure.cli.CreateAdmin
 ```
 
-The WAR is produced at: `target/kimwanyi_sacco.war`
-
-### 5. Deploy to Tomcat
-
-Copy the WAR to Tomcat's webapps directory:
+**4. Deploy**
 
 ```bash
-cp target/kimwanyi_sacco.war /path/to/tomcat/webapps/
+cp target/kimwanyi_sacco.war /path/to/tomcat9/webapps/
 ```
 
-Then start Tomcat. The app will be available at:
+Start Tomcat with the same variables set and open <http://localhost:8080/kimwanyi_sacco/>.
 
-```
-http://localhost:8080/kimwanyi_sacco/
-```
-
----
-
-## Application Pages
+## Pages
 
 ### Member Portal
 
@@ -110,53 +154,23 @@ http://localhost:8080/kimwanyi_sacco/
 | `/admin/system-logs.xhtml`       | View comprehensive system audit logs |
 | `/admin/my-profile.xhtml`        | Manage admin profile and password    |
 
----
+## Tests
 
-## Business Rules Implemented
-
-**Savings**
-- Cannot withdraw below minimum balance of UGX 20,000
-- 5% per annum interest applied monthly
-
-**Loans**
-- Maximum loan = 3× current savings balance
-- Flat 10% interest on principal
-- One active loan per member at a time
-- Must repay fully before applying again
-- Only admins can approve or reject
-
-**System & Audit**
-- Unique National ID and Membership Number enforced
-- Accounts deactivated (not deleted) by admin to maintain history
-- All major admin and member actions are securely logged in the system audit trail
-
----
-
-## Project Structure
-
-```
-kimwanyi_sacco/
-├── database/
-│   └── schema.sql                   # Full MySQL schema
-├── src/main/
-│   ├── java/org/pahappa/kimwanyi/
-│   │   ├── bean/                    # JSF Managed Beans (Admin, Member, Login, Profile)
-│   │   ├── dao/                     # Data Access Objects (Hibernate)
-│   │   ├── model/                   # JPA Entity classes (Member, Loan, SystemLog, etc.)
-│   │   ├── service/                 # Business logic & Email Notification layer
-│   │   └── web/                     # Filters (Auth) & Lifecycle Listeners
-│   ├── resources/
-│   │   └── hibernate.cfg.xml        # Database connection config
-│   └── webapp/
-│       ├── login.xhtml
-│       ├── register.xhtml
-│       ├── admin/                   # Admin protected views
-│       ├── member/                  # Member protected views
-│       └── resources/
-│           ├── css/sacco.css        # Global stylesheet
-│           └── images/              # Logos and UI icons
-└── pom.xml
+```bash
+cd kimwanyi_sacco && mvn verify
 ```
 
+- **Domain tests** check each business rule without a database.
+- **Use case tests** run the real services on an in-memory database, including simultaneous withdrawals.
+- **Architecture tests** check the package dependencies.
+- **Schema test** runs in CI, where it compares `schema.sql` with the entities on MySQL.
 
+## Known Limitations
 
+- Monthly interest is implemented and tested, but nothing runs it on a schedule yet.
+- The one-loan-at-a-time rule is checked in code, not by a database constraint.
+- Sign-in attempts are logged but not rate limited.
+
+## License
+
+See [LICENSE](LICENSE).

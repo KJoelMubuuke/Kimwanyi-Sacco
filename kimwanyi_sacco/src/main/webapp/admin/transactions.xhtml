@@ -7,12 +7,42 @@
   <ui:define name="title">Transactions — Kimwanyi SACCO Admin</ui:define>
   <ui:define name="topbar-title">Transactions</ui:define>
   <ui:define name="content">
+
+    <!-- ONE SINGLE FORM wraps both the filter bar and the table so
+         the bean's typeFilter field is always in scope on every submit -->
+    <h:form id="txForm">
       <div class="card">
-        <div class="card-header"> All Savings Transactions</div>
+
+        <!-- ── Filter Bar ─────────────────────────────────────────── -->
+        <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <span><i class="fa fa-exchange-alt" style="margin-right:8px;"></i>All Savings Transactions</span>
+
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label for="txTypeFilter" style="font-weight:600;white-space:nowrap;">Filter by Type:</label>
+            <h:selectOneMenu id="txTypeFilter"
+                             value="#{adminTransactionsBean.typeFilter}"
+                             style="padding:6px 12px;border-radius:8px;border:1px solid #ccc;font-size:0.9rem;min-width:170px;">
+              <f:selectItem itemValue=""           itemLabel="All Transactions"/>
+              <f:selectItem itemValue="DEPOSIT"    itemLabel="Deposits Only"/>
+              <f:selectItem itemValue="WITHDRAWAL" itemLabel="Withdrawals Only"/>
+              <f:ajax event="change" listener="#{adminTransactionsBean.applyFilter}"
+                      render="txTable pagerBar countBadge" execute="txTypeFilter"/>
+            </h:selectOneMenu>
+
+            <h:outputText id="countBadge"
+                          value="#{adminTransactionsBean.totalCount} record(s)"
+                          style="background:#e8f0fe;color:#1a73e8;border-radius:20px;padding:4px 12px;font-size:0.82rem;font-weight:600;"/>
+          </div>
+        </div>
+
+        <!-- ── Data Table ─────────────────────────────────────────── -->
         <div class="table-wrap">
-          <h:dataTable value="#{adminTransactionsBean.allTransactions}" var="tx" styleClass="sacco-table">
+          <h:dataTable id="txTable"
+                       value="#{adminTransactionsBean.filteredTransactions}"
+                       var="tx"
+                       styleClass="sacco-table">
             <h:column>
-              <f:facet name="header">ID</f:facet>
+              <f:facet name="header">#</f:facet>
               <h:outputText value="#{tx.id}"/>
             </h:column>
             <h:column>
@@ -25,10 +55,10 @@
             </h:column>
             <h:column>
               <f:facet name="header">Type</f:facet>
-              <h:outputText value="#{tx.type}"
-                     styleClass="badge badge-success" rendered="#{tx.type == 'DEPOSIT'}"/>
-              <h:outputText value="#{tx.type}"
-                     styleClass="badge badge-danger" rendered="#{tx.type == 'WITHDRAWAL'}"/>
+              <h:outputText value="#{tx.type}" styleClass="badge badge-success" rendered="#{tx.type == 'DEPOSIT'}"/>
+              <h:outputText value="#{tx.type}" styleClass="badge badge-danger"  rendered="#{tx.type == 'WITHDRAWAL'}"/>
+              <h:outputText value="#{tx.type}" styleClass="badge badge-info"
+                            rendered="#{tx.type != 'DEPOSIT' and tx.type != 'WITHDRAWAL'}"/>
             </h:column>
             <h:column>
               <f:facet name="header">Amount (UGX)</f:facet>
@@ -52,6 +82,34 @@
             </h:column>
           </h:dataTable>
         </div>
+
+        <!-- ── Pagination Controls ────────────────────────────────── -->
+        <h:panelGroup id="pagerBar" layout="block"
+             style="display:flex;align-items:center;justify-content:space-between;
+                    padding:14px 20px;border-top:1px solid #eee;flex-wrap:wrap;gap:8px;">
+          <span style="color:#666;font-size:0.88rem;">
+            Page <strong><h:outputText value="#{adminTransactionsBean.currentPage}"/></strong>
+            of <strong><h:outputText value="#{adminTransactionsBean.totalPages}"/></strong>
+          </span>
+          <div style="display:flex;gap:8px;">
+            <h:commandButton value="← Previous"
+                             action="#{adminTransactionsBean.prevPage}"
+                             disabled="#{adminTransactionsBean.firstPage}"
+                             styleClass="btn btn-outline"
+                             style="padding:6px 16px;border-radius:8px;">
+              <f:ajax render="txTable pagerBar countBadge"/>
+            </h:commandButton>
+            <h:commandButton value="Next →"
+                             action="#{adminTransactionsBean.nextPage}"
+                             disabled="#{adminTransactionsBean.lastPage}"
+                             styleClass="btn btn-primary"
+                             style="padding:6px 16px;border-radius:8px;">
+              <f:ajax render="txTable pagerBar countBadge"/>
+            </h:commandButton>
+          </div>
+        </h:panelGroup>
+
       </div>
+    </h:form>
   </ui:define>
 </ui:composition>
